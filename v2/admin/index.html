@@ -1,4 +1,512 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة التحكم — زوّاد</title><meta name="robots" content="noindex">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#651F2A;color:#F7F0E6;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;text-align:center;padding:24px}a{color:#E2B261;font-weight:700}</style></head>
-<body><div><img src="../logo-lg.jpg" alt="" width="96" height="96" style="border-radius:22px"><h1>لوحة التحكم</h1><p>قيد البناء — المرحلة الثانية.</p><p><a href="../#/profile">رجوع لملفي</a></p></div></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة التحكم — زوّاد</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4A1520">
+<link rel="icon" href="../logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --brand:#651F2A; --brand-dk:#4A1520; --cream:#F7F0E6; --goldc:#E2B261;
+  --bg:#F4ECE2; --surface:#FFFBF5; --sunk:#EFE3D6; --line:#E2D0C2; --fg:#3B1219; --muted:#6E4F52;
+  --primary:#651F2A; --primary-ink:#F7F0E6; --primary-soft:#F1DCD8;
+  --gold:#9A6516; --gold-soft:#F5E6CC; --ok:#1F7A4A; --ok-soft:#DDF0E4; --warn:#B4231B; --warn-soft:#F8DEDB;
+  --shadow:0 1px 2px rgb(59 18 25/.06),0 10px 28px rgb(59 18 25/.08);
+  --display:"Alexandria","IBM Plex Sans Arabic",Tahoma,sans-serif; --body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#180709; --surface:#2A1015; --sunk:#36151C; --line:#4A2129; --fg:#F7F0E6; --muted:#CDB3B0;
+  --primary:#F7F0E6; --primary-ink:#651F2A; --primary-soft:#3E1820; --gold:#E5B868; --gold-soft:#3A2810;
+  --ok:#7FD3A0; --ok-soft:#173226; --warn:#FF8A80; --warn-soft:#3A1612; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15.5px;line-height:1.6}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.35}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--goldc);outline-offset:2px;border-radius:8px}
+.num{font-variant-numeric:tabular-nums}
+a{color:inherit}
+
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.app>*{min-width:0}
+aside{background:var(--brand-dk);color:var(--cream);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px}
+.brand img{width:42px;height:42px;border-radius:10px}
+.brand b{font-family:var(--display);font-size:1.1rem;display:block}
+.brand small{color:rgb(247 240 230/.65);font-size:.78rem}
+nav.side{display:grid;gap:4px}
+nav.side button{display:flex;align-items:center;gap:10px;border:0;background:none;color:rgb(247 240 230/.78);border-radius:10px;padding:10px 12px;font-weight:600;text-align:start;position:relative}
+nav.side button svg{width:20px;height:20px;flex:none}
+nav.side button[aria-current="page"]{background:rgb(247 240 230/.12);color:var(--cream)}
+nav.side .cnt{margin-inline-start:auto;background:var(--goldc);color:var(--brand-dk);border-radius:999px;font-size:.72rem;padding:0 7px;min-width:20px;text-align:center;font-weight:700}
+aside .bottom{margin-top:auto;display:grid;gap:6px;font-size:.85rem}
+aside .bottom a{color:rgb(247 240 230/.8);text-decoration:none;padding:8px 12px;border-radius:10px}
+aside .bottom a:hover{background:rgb(247 240 230/.08)}
+main{padding:22px clamp(14px,3vw,32px) 60px;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.top h1{font-size:1.5rem}
+.top p{color:var(--muted);font-size:.9rem}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start}
+  aside{position:sticky;top:0;z-index:20;height:auto;padding:10px 10px 0;gap:8px}
+  .brand img{width:34px;height:34px}.brand small{display:none}
+  nav.side{display:flex;overflow-x:auto;gap:4px;scrollbar-width:none;padding-bottom:8px}
+  nav.side::-webkit-scrollbar{display:none}
+  nav.side button{flex:none;padding:8px 12px;font-size:.9rem}
+  aside .bottom{display:none}
+}
+
+.btn{border:0;border-radius:11px;padding:8px 16px;min-height:42px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .1s,opacity .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;height:18px}
+.btn.primary{background:var(--primary);color:var(--primary-ink)}
+.btn.ghost{background:var(--sunk);color:var(--fg)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.danger{background:var(--warn-soft);color:var(--warn)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:.88rem}
+.btn[disabled]{opacity:.55;pointer-events:none}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:4px}
+.tile span{color:var(--muted);font-size:.85rem;font-weight:600}
+.tile b{font-family:var(--display);font-size:1.7rem}
+.tile.hl{background:var(--brand);color:var(--cream);border-color:var(--brand)}
+.tile.hl span{color:rgb(247 240 230/.75)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.list{display:grid;gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;min-height:36px;font-weight:600;font-size:.88rem;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--cream);border-color:var(--brand)}
+.st{font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.st.pending{background:var(--gold-soft);color:var(--gold)}
+.st.approved,.st.on{background:var(--ok-soft);color:var(--ok)}
+.st.rejected,.st.off,.st.blocked{background:var(--warn-soft);color:var(--warn)}
+.st.t{background:var(--primary-soft);color:var(--fg)}
+.muted{color:var(--muted)}
+small.muted{font-size:.84rem}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:16px}
+
+.order{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:start}
+.order .meta{display:grid;gap:3px;min-width:0}
+.order .meta .l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.order .meta .l1 b{font-family:var(--display)}
+.order .rc{width:88px;height:88px;border-radius:12px;background:var(--sunk);overflow:hidden;display:grid;place-items:center;text-decoration:none;color:var(--muted);font-size:.8rem;text-align:center}
+.order .rc img{width:100%;height:100%;object-fit:cover}
+.order .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.order .acts input{flex:1;min-width:180px}
+.kv{display:flex;gap:6px;flex-wrap:wrap;font-size:.9rem}
+.kv span{background:var(--sunk);border-radius:8px;padding:1px 8px}
+
+.crow{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center}
+.crow .th{width:72px;height:54px;border-radius:10px;background:var(--brand);color:var(--cream);overflow:hidden;display:grid;place-items:center;font-family:var(--display);font-weight:700}
+.crow .th img{width:100%;height:100%;object-fit:cover}
+.crow b{display:block}
+.crow .acts{display:flex;gap:6px}
+@media (max-width:560px){.crow{grid-template-columns:56px 1fr}.crow .th{width:56px;height:44px}.crow .acts{grid-column:1/-1}}
+
+form.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form.grid .full{grid-column:1/-1}
+@media (max-width:640px){form.grid{grid-template-columns:1fr}}
+.field{display:grid;gap:4px}
+.field label{font-size:.85rem;font-weight:600}
+.field input,.field textarea,.field select{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:9px 12px;min-height:44px;width:100%}
+.field textarea{min-height:120px;resize:vertical;line-height:1.7}
+.hint{font-size:.8rem;color:var(--muted)}
+.err{color:var(--warn);font-size:.85rem;font-weight:600}
+.switch{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:44px;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--brand)}
+.pricebox{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.pricebox .pct{background:var(--gold-soft);color:var(--gold);font-weight:700;border-radius:11px;padding:0 12px;min-height:44px;display:grid;place-items:center;white-space:nowrap}
+.imgpick{display:flex;gap:10px;align-items:center}
+.imgpick .pv{width:96px;height:64px;border-radius:10px;background:var(--sunk);overflow:hidden;flex:none;display:grid;place-items:center;color:var(--muted)}
+.imgpick .pv img{width:100%;height:100%;object-fit:cover}
+.imgpick input[type=url]{flex:1}
+.formbar{grid-column:1/-1;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.checks{display:grid;gap:6px;max-height:180px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px}
+.checks label{display:flex;gap:8px;align-items:center;font-weight:500}
+
+.user{display:grid;gap:8px}
+.user .h{display:flex;align-items:center;gap:12px}
+.user .av{width:42px;height:42px;border-radius:12px;background:var(--goldc);color:var(--brand-dk);display:grid;place-items:center;font-family:var(--display);font-weight:700;flex:none}
+.user .h>div:not(.av){min-width:0;flex:1}
+.user .h b{display:block}
+.user .h small{direction:ltr;display:block;text-align:end;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.user .tags{display:flex;gap:6px;flex-wrap:wrap}
+.user .more{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.user .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.user .row select{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:4px 10px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:2px 4px 2px 10px;font-size:.85rem;font-weight:600}
+.pill button{border:0;background:rgb(0 0 0/.08);color:inherit;border-radius:50%;width:22px;height:22px;line-height:1;padding:0}
+.search{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-height:44px;width:min(360px,100%)}
+.plan{display:grid;grid-template-columns:1.2fr .7fr .8fr 2fr auto;gap:8px;align-items:end}
+@media (max-width:760px){.plan{grid-template-columns:1fr 1fr}.plan .d{grid-column:1/-1}}
+
+.gate{min-height:100vh;display:grid;place-items:center;background:var(--brand);color:var(--cream);text-align:center;padding:24px}
+.gate a{color:var(--goldc);font-weight:700}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-inline-end-color:transparent;animation:rot .7s linear infinite;display:inline-block}
+@keyframes rot{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,16px);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--warn);color:#fff}
+</style>
+</head>
+<body>
+<div id="root"><div class="gate"><span class="spin"></span></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const API = (function(){ try{ return ADMIN_API }catch(e){ return "" } })() || "https://script.google.com/macros/s/AKfycbxvYuFADsGJW91H5zUm9tyTNqx67eJ43_c5Hk0iIqbZpDgYEOGEsXGruO9YKRbDVJ9Z/exec";
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const omr = n => Number(n||0).toFixed(3);
+const fmt = d => { if(!d) return ""; try{ return new Date(d).toLocaleString("ar-OM",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}) }catch(e){ return "" } };
+const dateOnly = d => { if(!d) return ""; try{ const x=new Date(d); return isNaN(x)?"":x.toISOString().slice(0,10) }catch(e){ return "" } };
+let tt; const toast = (m,bad) => { const t=$("#toast"); t.textContent=m; t.classList.toggle("bad",!!bad); t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),3200) };
+const IC = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>', orders:'<path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>',
+  courses:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>', users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c1.2-3.5 3.8-5.5 7-5.5s5.8 2 7 5.5"/><path d="M16 3.5a4 4 0 0 1 0 9M22 21c-.6-2.2-1.8-3.8-3.5-4.7"/>',
+  coupons:'<path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M9 9l6 6M9.5 15h0M14.5 9h0"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>', edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>', ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', up:'<path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'
+};
+const sv = (k,s=20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||""}</svg>`;
+
+const S = { token: (()=>{ try{ return JSON.parse(localStorage.getItem("zw2-token")) }catch(e){ return null } })(),
+  user:null, page:"overview", data:{}, ofilter:"pending", edit:null, ucoupon:null, q:"", openUser:null };
+
+async function api(action, data={}){
+  const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 45000);
+  try{
+    const r = await fetch(API,{ method:"POST", credentials:"omit", signal:ctl.signal, headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({action, token:S.token}, data)) });
+    const j = JSON.parse(await r.text());
+    if(!j.ok){ if(j.error==="auth"){ S.token=null; gate("auth"); } throw Object.assign(new Error(j.error), { msg:j.msg||"صار خطأ" }); }
+    return j;
+  }catch(e){ if(!e.msg) e.msg = e.name==="AbortError" ? "الاتصال بطيء، حاول مرة ثانية" : "تأكد من الإنترنت"; throw e; }
+  finally{ clearTimeout(t); }
+}
+function gate(kind){
+  $("#root").innerHTML = `<div class="gate"><div style="display:grid;gap:12px;justify-items:center"><img src="../logo-lg.jpg" width="88" height="88" style="border-radius:20px" alt="">
+    <h1>لوحة التحكم</h1><p>${kind==="forbidden"?"حسابك ما عنده صلاحية الإدارة.":"سجّل دخولك في المنصة بحساب الإدارة أول."}</p><a href="../#/profile">روح لصفحة ملفي</a></div></div>`;
+}
+const busy = (btn,on) => { if(!btn) return; if(on){ btn.dataset.l=btn.innerHTML; btn.innerHTML='<span class="spin"></span>'; btn.disabled=true } else { btn.innerHTML=btn.dataset.l||btn.innerHTML; btn.disabled=false } };
+
+/* ═════ الهيكل ═════ */
+const PAGES = [["overview","نظرة عامة","home"],["orders","الطلبات","orders"],["courses","الكورسات","courses"],["users","المستخدمين","users"],["coupons","الكوبونات","coupons"],["settings","الإعدادات","settings"]];
+function shell(){
+  const pend = S.data.overview ? S.data.overview.pending : 0;
+  $("#root").innerHTML = `<div class="app"><aside>
+    <div class="brand"><img src="../logo.jpg" alt=""><div><b>لوحة التحكم</b><small>${esc(S.user.name)}</small></div></div>
+    <nav class="side" aria-label="أقسام لوحة التحكم">${PAGES.map(([k,l,i])=>`<button data-page="${k}" aria-current="${S.page===k?"page":"false"}">${sv(i)}${l}${k==="orders"&&pend?`<span class="cnt num">${pend}</span>`:""}</button>`).join("")}</nav>
+    <div class="bottom"><a href="../#/">← عرض المنصة</a><a href="../#/profile">ملفي</a></div></aside>
+    <main id="main"></main></div>`;
+  render();
+}
+async function go(page){
+  S.page = page; S.edit = null; S.ucoupon = null;
+  document.querySelectorAll("[data-page]").forEach(b=>b.setAttribute("aria-current", b.dataset.page===page?"page":"false"));
+  render(); await load(page); render();
+  window.scrollTo(0,0);
+}
+async function load(page, force){
+  const need = { overview:["overview","orders"], orders:["orders"], courses:["courses"], users:["users","courses"], coupons:["coupons","courses"], settings:["settings"] }[page] || [];
+  const calls = { overview:()=>api("admin.overview"), orders:()=>api("admin.orders"), courses:()=>api("admin.courses"), users:()=>api("admin.users"), coupons:()=>api("admin.coupons"), settings:()=>api("admin.settings") };
+  try{
+    await Promise.all(need.filter(k=>force||!S.data[k]).map(async k => { const j = await calls[k](); S.data[k] = k==="overview" ? j : j[k]; }));
+  }catch(e){ toast(e.msg,true); }
+}
+const loadingHTML = `<div class="empty"><span class="spin"></span></div>`;
+
+function render(){
+  const m = $("#main"); if(!m) return;
+  const P = { overview:pOverview, orders:pOrders, courses:pCourses, users:pUsers, coupons:pCoupons, settings:pSettings }[S.page];
+  m.innerHTML = P();
+  const pend = S.data.overview ? S.data.overview.pending : (S.data.orders||[]).filter(o=>o.status==="pending").length;
+  const b = document.querySelector('[data-page="orders"]');
+  if(b){ const c = b.querySelector(".cnt"); if(pend){ if(c) c.textContent = pend; else b.insertAdjacentHTML("beforeend",`<span class="cnt num">${pend}</span>`) } else if(c) c.remove(); }
+}
+const head = (t, sub, extra="") => `<div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:""}</div><div style="display:flex;gap:8px">${extra}<button class="btn ghost sm" data-refresh>${sv("refresh",16)}تحديث</button></div></div>`;
+
+/* ═════ نظرة عامة ═════ */
+function pOverview(){
+  const o = S.data.overview;
+  if(!o) return head("نظرة عامة") + loadingHTML;
+  const pend = (S.data.orders||[]).filter(x=>x.status==="pending").slice(0,5);
+  return head("أهلاً " + esc(S.user.name), "ملخص المنصة") + `
+  <div class="tiles">
+    <div class="tile hl"><span>طلبات تنتظر المراجعة</span><b class="num">${o.pending}</b></div>
+    <div class="tile"><span>المبيعات المؤكدة</span><b class="num">${omr(o.revenue)}</b><small class="muted">ر.ع. من ${o.approved} طلب</small></div>
+    <div class="tile"><span>المستخدمين</span><b class="num">${o.users}</b><small class="muted">منهم ${o.trainers} مدرّب</small></div>
+    <div class="tile"><span>الكورسات</span><b class="num">${o.courses}</b></div>
+  </div>
+  <div class="top" style="margin-bottom:10px"><h2 style="font-size:1.15rem">آخر الطلبات المعلّقة</h2>${o.pending?`<button class="btn ghost sm" data-page="orders">كل الطلبات</button>`:""}</div>
+  ${pend.length ? `<div class="list">${pend.map(orderHTML).join("")}</div>` : `<div class="empty">ما فيه طلبات تنتظر. ✔</div>`}`;
+}
+
+/* ═════ الطلبات ═════ */
+const SL = { pending:"قيد المراجعة", approved:"مفعّل", rejected:"مرفوض" };
+function orderHTML(o){
+  const digits = String(o.phone||"").replace(/\D/g,""); const wa = digits ? (digits.length===8 ? "968"+digits : digits) : "";
+  const rid = (String(o.receiptUrl||"").match(/[-\w]{25,}/)||[])[0];
+  return `<div class="card order" id="o-${esc(o.id)}"><div class="meta">
+      <div class="l1"><b class="num" dir="ltr">${esc(o.id)}</b><span class="st ${esc(o.status)}">${SL[o.status]||esc(o.status)}</span><small class="muted">${fmt(o.created)}</small></div>
+      <span><b>${esc(o.name)}</b> · <span dir="ltr">${esc(o.email)}</span></span>
+      <span>${esc(o.titles)}</span>
+      <div class="kv"><span class="num">الإجمالي ${omr(o.total)} ر.ع.</span>${o.coupon?`<span>كوبون ${esc(o.coupon)} (−${omr(o.discount)})</span>`:""}${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener"><span dir="ltr">${esc(o.phone)}</span></a>`:""}</div>
+      ${o.note?`<small class="muted">ملاحظة: ${esc(o.note)}</small>`:""}${o.decidedBy?`<small class="muted">${o.status==="approved"?"قبله":"رفضه"} ${esc(o.decidedBy)} · ${fmt(o.decidedAt)}</small>`:""}
+    </div>
+    ${o.receiptUrl?`<a class="rc" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener" title="فتح الإيصال">${rid?`<img src="https://lh3.googleusercontent.com/d/${rid}=w200" alt="الإيصال" onerror="this.replaceWith(document.createTextNode('افتح الإيصال'))">`:"افتح الإيصال"}</a>`:`<span class="rc">بدون إيصال</span>`}
+    <div class="acts">${o.status==="pending"
+      ? `<button class="btn ok sm" data-decide="approve" data-id="${esc(o.id)}">${sv("check",16)}قبول وتفعيل</button>
+         <input class="field-in" placeholder="سبب الرفض (اختياري، يوصل للمشتري)" data-note="${esc(o.id)}" style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:36px">
+         <button class="btn danger sm" data-decide="reject" data-id="${esc(o.id)}">${sv("x",16)}رفض</button>`
+      : o.status==="approved" ? `<button class="btn danger sm" data-decide="reject" data-id="${esc(o.id)}">إلغاء التفعيل</button>`
+      : `<button class="btn ghost sm" data-decide="approve" data-id="${esc(o.id)}">قبول</button>`}</div></div>`;
+}
+function pOrders(){
+  const list = S.data.orders;
+  const f = S.ofilter, shown = list ? list.filter(o => f==="all" || o.status===f) : null;
+  const n = k => list ? list.filter(o=>k==="all"||o.status===k).length : "";
+  return head("الطلبات", "اقبل الطلب بعد ما تتأكد من الإيصال، والكورس يتفعّل للمشتري تلقائياً") +
+    `<div class="chips">${[["pending","قيد المراجعة"],["approved","مفعّلة"],["rejected","مرفوضة"],["all","الكل"]].map(([k,l])=>`<button class="chip" data-of="${k}" aria-pressed="${f===k}">${l} <span class="num">${n(k)}</span></button>`).join("")}</div>` +
+    (!list ? loadingHTML : shown.length ? `<div class="list">${shown.map(orderHTML).join("")}</div>` : `<div class="empty">ما فيه طلبات هنا.</div>`);
+}
+
+/* ═════ الكورسات ═════ */
+function pCourses(){
+  if(S.edit) return courseForm(S.edit);
+  const list = S.data.courses;
+  return head("الكورسات", "أضف وعدّل الكورسات والخصومات", `<button class="btn primary sm" data-newcourse>${sv("plus",16)}كورس جديد</button>`) +
+    (!list ? loadingHTML : list.length ? `<div class="list">${list.map(c=>`<div class="card crow"><div class="th">${c.image?`<img src="${esc(c.image)}" alt="">`:esc((c.title||"؟").charAt(0))}</div>
+      <div><b>${esc(c.title)}</b><div class="kv" style="margin-top:4px"><span class="st ${c.published?"on":"off"}">${c.published?"منشور":"مخفي"}</span>${c.featured?`<span class="st t">مميّز</span>`:""}
+      <span class="num">${c.price?omr(c.price)+" ر.ع.":"مجاني"}${c.oldPrice>c.price?` بدل ${omr(c.oldPrice)}`:""}</span>${c.driveUrl?"":`<span class="st pending">بدون رابط درايف</span>`}</div></div>
+      <div class="acts"><button class="btn ghost sm" data-editc="${esc(c.id)}">${sv("edit",16)}تعديل</button></div></div>`).join("")}</div>`
+      : `<div class="empty">ما فيه كورسات. أضف أول كورس.</div>`);
+}
+function courseForm(c){
+  const isNew = !c.id;
+  const pc = c.oldPrice > c.price ? Math.round((1 - c.price/c.oldPrice)*100) : 0;
+  return head(isNew?"كورس جديد":"تعديل الكورس", esc(c.title||"")) + `<form class="card grid" id="courseF" novalidate>
+    <div class="field full"><label for="cTitle">اسم الكورس</label><input id="cTitle" value="${esc(c.title)}" required></div>
+    <div class="field"><label for="cKind">النوع</label><select id="cKind"><option value="course" ${c.kind!=="workshop"?"selected":""}>كورس مسجّل</option><option value="workshop" ${c.kind==="workshop"?"selected":""}>ورشة</option></select></div>
+    <div class="field"><label for="cCat">التصنيف</label><input id="cCat" value="${esc(c.category)}" placeholder="مثلاً: صناعة المحتوى" list="cats"><datalist id="cats">${[...new Set((S.data.courses||[]).map(x=>x.category).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
+    <div class="field full"><label for="cShort">وصف قصير (يظهر في البطاقة)</label><input id="cShort" value="${esc(c.short)}" maxlength="300"></div>
+    <div class="field full"><label>السعر والخصم</label><div class="pricebox">
+      <div class="field"><label for="cPrice" class="hint">السعر الحالي (ر.ع.)</label><input id="cPrice" type="number" step="0.001" min="0" inputmode="decimal" dir="ltr" value="${c.price??""}"></div>
+      <div class="field"><label for="cOld" class="hint">السعر قبل الخصم (اختياري)</label><input id="cOld" type="number" step="0.001" min="0" inputmode="decimal" dir="ltr" value="${c.oldPrice||""}"></div>
+      <div class="pct" id="cPct">${pc?`خصم ${pc}٪`:"بدون خصم"}</div></div>
+      <span class="hint">عشان تسوي خصم: اكتب السعر القديم في الخانة الثانية، والجديد في الأولى. الكورس بيظهر في «العروض».</span></div>
+    <div class="field full"><label for="cIncl">يشمل (كل سطر عنصر)</label><textarea id="cIncl" style="min-height:90px" placeholder="ورشة مسجّلة (٢٧ شريحة)&#10;ملف عملي (١٦ صفحة)">${esc((c.includes||[]).join("\n"))}</textarea></div>
+    <div class="field full"><label for="cDet">التفاصيل (عن الكورس، المدرب، المحاور…)</label><textarea id="cDet" style="min-height:180px">${esc(c.details)}</textarea></div>
+    <div class="field full"><label>صورة الغلاف</label><div class="imgpick"><div class="pv" id="cPv">${c.image?`<img src="${esc(c.image)}" alt="">`:sv("up",22)}</div>
+      <input id="cImg" type="url" dir="ltr" placeholder="رابط الصورة" value="${esc(c.image)}" style="background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:9px 12px;min-height:44px">
+      <label class="btn ghost sm" style="cursor:pointer">${sv("up",16)}رفع<input type="file" accept="image/*" id="cImgF" hidden></label></div>
+      <span class="hint">الأفضل صورة عرضية (١٦:٩). تنرفع على الدرايف حقكم في مجلد «زوّاد - صور الكورسات».</span></div>
+    <div class="field full"><label for="cVid">رابط فيديو تعريفي (اختياري، ملف mp4)</label><input id="cVid" type="url" dir="ltr" value="${esc(c.video)}"></div>
+    <div class="field full"><label for="cDrive">رابط مجلد الكورس في Google Drive</label><input id="cDrive" type="url" dir="ltr" value="${esc(c.driveUrl)}" placeholder="https://drive.google.com/drive/folders/...">
+      <span class="hint">هذا المجلد اللي فيه الورشة والملف العملي. لا تشاركه مع أحد بنفسك، المنصة تعطي كل مشتري صلاحية المشاهدة لإيميله تلقائياً لما تقبل طلبه. ولازم يكون المجلد في نفس حساب جوجل اللي فيه الكود.</span></div>
+    <label class="switch"><input type="checkbox" id="cPub" ${c.published?"checked":""}>منشور (يظهر في المنصة)</label>
+    <label class="switch"><input type="checkbox" id="cFeat" ${c.featured?"checked":""}>مميّز (يطلع أول)</label>
+    <div class="field"><label for="cSort">الترتيب</label><input id="cSort" type="number" dir="ltr" value="${c.sort||0}"><span class="hint">الرقم الأصغر يطلع أول</span></div>
+    ${isNew?`<div class="field"><label for="cId">المعرّف في الرابط (اختياري)</label><input id="cId" dir="ltr" placeholder="medical-content" pattern="[a-z0-9-]{3,40}"><span class="hint">حروف إنجليزية صغيرة وأرقام وشرطة</span></div>`:""}
+    <span class="err full" id="cErr" hidden></span>
+    <div class="formbar"><div style="display:flex;gap:8px"><button class="btn primary" type="submit">${sv("check",18)}حفظ</button><button class="btn ghost" type="button" data-cancel>إلغاء</button></div>
+      ${isNew?"":`<button class="btn danger" type="button" data-delc="${esc(c.id)}">${sv("trash",16)}حذف الكورس</button>`}</div>
+  </form>`;
+}
+
+/* ═════ المستخدمين ═════ */
+function pUsers(){
+  const list = S.data.users, cs = S.data.courses || [];
+  const q = S.q.trim().toLowerCase();
+  const shown = list ? list.filter(u => !q || (u.name+" "+u.email+" "+(u.phone||"")).toLowerCase().includes(q)) : null;
+  const cname = id => (cs.find(c=>c.id===id)||{}).title || id;
+  return head("المستخدمين", list ? `${list.length} مستخدم` : "") +
+    `<input class="search" type="search" placeholder="ابحث بالاسم أو الإيميل أو الرقم" value="${esc(S.q)}" id="uq" style="margin-bottom:14px">` +
+    (!shown ? loadingHTML : shown.length ? `<div class="list">${shown.map(u=>{
+      const open = S.openUser===u.id;
+      const avail = cs.filter(c=>!u.courses.includes(c.id));
+      return `<div class="card user"><div class="h"><div class="av">${esc((u.name||"؟").charAt(0))}</div>
+        <div><b>${esc(u.name)}</b><small>${esc(u.email)}</small></div>
+        <button class="btn ghost sm" data-openu="${esc(u.id)}">${open?"إغلاق":"إدارة"}</button></div>
+        <div class="tags"><span class="st t">${u.role==="trainer"?"مدرّب":"متدرّب"}</span>${u.isAdmin?`<span class="st pending">أدمن</span>`:""}${u.status==="blocked"?`<span class="st blocked">موقوف</span>`:""}
+          <span class="st on">${u.courses.length} كورس</span>${u.phone?`<small class="muted" dir="ltr">${esc(u.phone)}</small>`:""}<small class="muted">آخر دخول ${fmt(u.lastLogin)}</small></div>
+        ${open?`<div class="more">
+          <div class="row"><b style="font-size:.9rem">الكورسات:</b>${u.courses.length?u.courses.map(id=>`<span class="pill">${esc(cname(id))}<button data-revoke="${esc(id)}" data-u="${esc(u.id)}" aria-label="سحب الكورس">×</button></span>`).join(""):`<small class="muted">ما عنده كورسات</small>`}</div>
+          ${avail.length?`<div class="row"><select id="g-${esc(u.id)}">${avail.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select><button class="btn ghost sm" data-grant="${esc(u.id)}">${sv("plus",16)}إعطاء كورس مجاناً</button></div>`:""}
+          <div class="row"><select data-urole="${esc(u.id)}"><option value="trainee" ${u.role!=="trainer"?"selected":""}>متدرّب</option><option value="trainer" ${u.role==="trainer"?"selected":""}>مدرّب</option></select>
+            <button class="btn ghost sm" data-uadmin="${esc(u.id)}">${u.isAdmin?"شيل صلاحية الأدمن":"اجعله أدمن"}</button>
+            <button class="btn ${u.status==="blocked"?"ok":"danger"} sm" data-ublock="${esc(u.id)}">${u.status==="blocked"?"إلغاء الإيقاف":"إيقاف الحساب"}</button></div></div>`:""}
+      </div>`}).join("")}</div>` : `<div class="empty">ما فيه نتائج.</div>`);
+}
+
+/* ═════ الكوبونات ═════ */
+function pCoupons(){
+  const list = S.data.coupons, cs = S.data.courses || [];
+  if(S.ucoupon){
+    const c = S.ucoupon, scope = String(c.courseIds||"").split(/[,\s]+/).filter(String), isNew = !c.code;
+    return head(isNew?"كوبون جديد":"تعديل الكوبون") + `<form class="card grid" id="couponF" novalidate>
+      <div class="field"><label for="kCode">الكود</label><input id="kCode" dir="ltr" value="${esc(c.code)}" ${isNew?"":"readonly"} placeholder="ZUWAD10" style="text-transform:uppercase"></div>
+      <div class="field"><label for="kPct">نسبة الخصم ٪</label><input id="kPct" type="number" min="1" max="100" dir="ltr" value="${esc(c.percent)}"></div>
+      <div class="field"><label for="kExp">ينتهي في (اختياري)</label><input id="kExp" type="date" dir="ltr" value="${dateOnly(c.expires)}"></div>
+      <div class="field"><label for="kMax">أقصى عدد استخدام (اختياري)</label><input id="kMax" type="number" min="1" dir="ltr" value="${esc(c.maxUses)}"></div>
+      <div class="field full"><label>ينطبق على</label><div class="checks">${cs.map(x=>`<label><input type="checkbox" value="${esc(x.id)}" data-kc ${scope.includes(x.id)?"checked":""}>${esc(x.title)}</label>`).join("")}</div><span class="hint">إذا ما اخترت شي، الكوبون ينطبق على كل الكورسات.</span></div>
+      <label class="switch"><input type="checkbox" id="kAct" ${c.active!==false&&c.active!=="FALSE"?"checked":""}>مفعّل</label>
+      <span class="err full" id="kErr" hidden></span>
+      <div class="formbar"><div style="display:flex;gap:8px"><button class="btn primary" type="submit">${sv("check",18)}حفظ</button><button class="btn ghost" type="button" data-cancel>إلغاء</button></div>
+        ${isNew?"":`<button class="btn danger" type="button" data-delk="${esc(c.code)}">${sv("trash",16)}حذف</button>`}</div></form>`;
+  }
+  return head("الكوبونات", "أكواد خصم يكتبها المشتري في السلة", `<button class="btn primary sm" data-newk>${sv("plus",16)}كوبون جديد</button>`) +
+    (!list ? loadingHTML : list.length ? `<div class="list">${list.map(k=>{
+      const exp = k.expires && new Date(k.expires) < new Date();
+      const act = (k.active===true||String(k.active).toUpperCase()==="TRUE") && !exp;
+      return `<div class="card crow" style="grid-template-columns:1fr auto"><div><b dir="ltr" style="text-align:end">${esc(k.code)}</b>
+        <div class="kv" style="margin-top:4px"><span class="st ${act?"on":"off"}">${act?"مفعّل":exp?"منتهي":"موقف"}</span><span class="num">خصم ${esc(k.percent)}٪</span>
+        <span class="num">استُخدم ${Number(k.uses||0)}${k.maxUses?" من "+esc(k.maxUses):""}</span>${k.expires?`<span>حتى ${dateOnly(k.expires)}</span>`:""}
+        <span>${k.courseIds?String(k.courseIds).split(/[,\s]+/).filter(String).map(id=>esc((cs.find(c=>c.id===id)||{}).title||id)).join("، "):"كل الكورسات"}</span></div></div>
+        <div class="acts"><button class="btn ghost sm" data-editk="${esc(k.code)}">${sv("edit",16)}تعديل</button></div></div>`}).join("")}</div>`
+      : `<div class="empty">ما فيه كوبونات.</div>`);
+}
+
+/* ═════ الإعدادات ═════ */
+function pSettings(){
+  const s = S.data.settings;
+  if(!s) return head("الإعدادات") + loadingHTML;
+  let plans = []; try{ plans = JSON.parse(s.trainerPlans||"[]") }catch(e){}
+  S.plans = S.plans || plans;
+  return head("الإعدادات") + `<form class="card grid" id="setF" novalidate>
+    <h2 class="full" style="font-size:1.05rem">الدفع والتواصل</h2>
+    <div class="field"><label for="sPayNo">رقم التحويل</label><input id="sPayNo" dir="ltr" value="${esc(s.payNumber)}"></div>
+    <div class="field"><label for="sPayName">اسم المستفيد</label><input id="sPayName" dir="ltr" value="${esc(s.payName)}"></div>
+    <div class="field"><label for="sWa">رقم واتساب المنصة (مع ٩٦٨)</label><input id="sWa" dir="ltr" value="${esc(s.whatsapp)}"></div>
+    <div class="field"><label for="sMail">إيميل إشعارات الطلبات</label><input id="sMail" type="email" dir="ltr" value="${esc(s.notifyEmail)}" placeholder="فاضي = إيميل حساب جوجل حق الكود"></div>
+    <div class="field full"><label for="sAdm">إيميلات الإدارة</label><input id="sAdm" dir="ltr" value="${esc(s.admins)}"><span class="hint">افصل بينها بفاصلة. أي أحد يسجّل بهالإيميلات يصير أدمن.</span></div>
+    <h2 class="full" style="font-size:1.05rem;margin-top:8px">باقات المدربين</h2>
+    <span class="hint full">تظهر للمدربين في تبويب «المدرّب» في ملفهم.</span>
+    <div class="full list" id="plans">${S.plans.map((p,i)=>`<div class="plan">
+      <div class="field"><label class="hint">اسم الباقة</label><input data-pl="name" data-i="${i}" value="${esc(p.name)}"></div>
+      <div class="field"><label class="hint">السعر</label><input data-pl="price" data-i="${i}" type="number" step="0.001" dir="ltr" value="${esc(p.price)}"></div>
+      <div class="field"><label class="hint">المدة</label><input data-pl="period" data-i="${i}" value="${esc(p.period)}" placeholder="شهرياً"></div>
+      <div class="field d"><label class="hint">الوصف والمزايا</label><input data-pl="desc" data-i="${i}" value="${esc(p.desc)}"></div>
+      <button class="btn danger sm" type="button" data-delp="${i}" aria-label="حذف الباقة">${sv("trash",16)}</button></div>`).join("")}</div>
+    <div class="full"><button class="btn ghost sm" type="button" data-addp>${sv("plus",16)}إضافة باقة</button></div>
+    <div class="formbar"><button class="btn primary" type="submit">${sv("check",18)}حفظ الإعدادات</button></div></form>`;
+}
+
+/* ═════ صور ═════ */
+async function toPayload(f, max=1600){
+  let src,w,h,done=()=>{};
+  try{ src=await createImageBitmap(f); w=src.width; h=src.height; done=()=>src.close&&src.close() }
+  catch(_){ const u=URL.createObjectURL(f); src=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u}); w=src.naturalWidth; h=src.naturalHeight; done=()=>URL.revokeObjectURL(u) }
+  const k=Math.min(1,max/Math.max(w,h)), c=document.createElement("canvas"); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height); done();
+  return { name:(f.name||"image").replace(/\.[^.]+$/,"")+".jpg", type:"image/jpeg", data:c.toDataURL("image/jpeg",.85).split(",")[1] };
+}
+
+/* ═════ الأحداث ═════ */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button,[data-page]"); if(!t) return;
+  const d = t.dataset;
+  if(d.page){ go(d.page); return; }
+  if(d.refresh!==undefined){ busy(t,true); await load(S.page,true); if(S.page!=="overview"&&S.data.overview) S.data.overview=null; render(); return; }
+  if(d.of){ S.ofilter = d.of; render(); return; }
+  if(d.decide){
+    const note = (document.querySelector(`[data-note="${CSS.escape(d.id)}"]`)||{}).value || "";
+    if(d.decide==="reject" && !confirm(t.textContent.includes("إلغاء")?"تبي تلغي تفعيل هذا الطلب؟ الكورس بينسحب من المشتري.":"تأكيد رفض الطلب؟")) return;
+    busy(t,true);
+    try{
+      const j = await api("admin.order.decide",{ id:d.id, decision:d.decide, note });
+      const o = (S.data.orders||[]).find(x=>x.id===d.id); if(o){ o.status=j.status; o.note=note; o.decidedBy=S.user.email; o.decidedAt=new Date().toISOString(); }
+      S.data.overview = null; S.data.users = null; load("overview").then(render);
+      const bad = (j.drive||[]).filter(x=>x.shared!=="ok");
+      if(j.status==="approved") toast(bad.length ? (bad[0].shared==="no_drive" ? "تم التفعيل. تنبيه: الكورس ما له رابط درايف، أضفه من الكورسات" : "تم التفعيل، بس ما قدرنا نشارك الدرايف مع إيميل المشتري") : "تم قبول الطلب وتفعيل الكورس ✔", !!bad.length);
+      else toast("تم");
+      render();
+    }catch(err){ busy(t,false); toast(err.msg,true); }
+    return;
+  }
+  if(d.newcourse!==undefined){ S.edit = { title:"", kind:"course", category:"", short:"", details:"", includes:[], price:"", oldPrice:"", image:"", video:"", driveUrl:"", published:true, featured:false, sort:0 }; render(); return; }
+  if(d.editc){ S.edit = JSON.parse(JSON.stringify((S.data.courses||[]).find(c=>c.id===d.editc))); render(); window.scrollTo(0,0); return; }
+  if(d.cancel!==undefined){ S.edit = null; S.ucoupon = null; render(); return; }
+  if(d.delc){ if(!confirm("حذف الكورس نهائياً؟ المشترين الحاليين يظل عندهم الوصول للدرايف لين تسحبه منهم.")) return; busy(t,true);
+    try{ await api("admin.course.delete",{ id:d.delc }); S.edit=null; await load("courses",true); toast("انحذف الكورس"); render(); }catch(err){ busy(t,false); toast(err.msg,true); } return; }
+  if(d.openu){ S.openUser = S.openUser===d.openu ? null : d.openu; render(); return; }
+  if(d.grant){ const sel=$("#g-"+CSS.escape(d.grant)); busy(t,true);
+    try{ const j=await api("admin.enroll.grant",{ userId:d.grant, courseId:sel.value }); await load("users",true); toast((j.drive||[]).some(x=>x.shared!=="ok")?"انعطى الكورس، بس الدرايف ما انشارك":"انعطى الكورس ✔"); render(); }catch(err){ busy(t,false); toast(err.msg,true); } return; }
+  if(d.revoke){ if(!confirm("سحب الكورس من هذا المستخدم؟")) return; busy(t,true);
+    try{ await api("admin.enroll.revoke",{ userId:d.u, courseId:d.revoke }); await load("users",true); toast("انسحب الكورس"); render(); }catch(err){ busy(t,false); toast(err.msg,true); } return; }
+  if(d.uadmin){ const u=S.data.users.find(x=>x.id===d.uadmin); busy(t,true);
+    try{ await api("admin.user.save",{ id:u.id, isAdmin:!u.isAdmin }); await load("users",true); toast("تم"); render(); }catch(err){ busy(t,false); toast(err.msg,true); } return; }
+  if(d.ublock){ const u=S.data.users.find(x=>x.id===d.ublock); const blk = u.status!=="blocked";
+    if(blk && !confirm("إيقاف الحساب؟ ما بيقدر يسجّل دخول.")) return; busy(t,true);
+    try{ await api("admin.user.save",{ id:u.id, status:blk?"blocked":"active" }); await load("users",true); toast("تم"); render(); }catch(err){ busy(t,false); toast(err.msg,true); } return; }
+  if(d.newk!==undefined){ S.ucoupon = { code:"", percent:10, courseIds:"", expires:"", maxUses:"", active:true }; render(); return; }
+  if(d.editk){ S.ucoupon = Object.assign({}, (S.data.coupons||[]).find(k=>k.code===d.editk)); render(); return; }
+  if(d.delk){ if(!confirm("حذف الكوبون؟")) return; busy(t,true);
+    try{ await api("admin.coupon.delete",{ code:d.delk }); S.ucoupon=null; await load("coupons",true); toast("انحذف"); render(); }catch(err){ busy(t,false); toast(err.msg,true); } return; }
+  if(d.addp!==undefined){ syncPlans(); S.plans.push({ name:"", price:"", period:"شهرياً", desc:"" }); render(); return; }
+  if(d.delp!==undefined){ syncPlans(); S.plans.splice(+d.delp,1); render(); return; }
+});
+function syncPlans(){ document.querySelectorAll("[data-pl]").forEach(i => { const p=S.plans[+i.dataset.i]; if(p) p[i.dataset.pl] = i.value; }); }
+
+document.addEventListener("input", e => {
+  if(e.target.id==="uq"){ S.q = e.target.value; const pos=e.target.selectionStart; render(); const i=$("#uq"); i.focus(); i.setSelectionRange(pos,pos); }
+  if(e.target.id==="cPrice"||e.target.id==="cOld"){ const p=+$("#cPrice").value, o=+$("#cOld").value; $("#cPct").textContent = o>p&&p>=0&&o ? `خصم ${Math.round((1-p/o)*100)}٪` : "بدون خصم"; }
+  if(e.target.id==="cImg"){ const v=e.target.value.trim(); $("#cPv").innerHTML = v?`<img src="${esc(v)}" alt="">`:sv("up",22); }
+});
+document.addEventListener("change", async e => {
+  if(e.target.dataset.urole){ try{ await api("admin.user.save",{ id:e.target.dataset.urole, role:e.target.value }); toast("تم"); await load("users",true); render(); }catch(err){ toast(err.msg,true); } }
+  if(e.target.id==="cImgF"){ const f=e.target.files[0]; if(!f) return; const lb=e.target.closest("label"); lb.style.opacity=.6; $("#cPv").innerHTML='<span class="spin"></span>';
+    try{ const j=await api("admin.upload",{ file:await toPayload(f) }); $("#cImg").value=j.url; $("#cPv").innerHTML=`<img src="${esc(j.url)}" alt="">`; toast("انرفعت الصورة"); }
+    catch(err){ $("#cPv").innerHTML=sv("up",22); toast(err.msg,true); } lb.style.opacity=1; }
+});
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f=e.target, btn=f.querySelector('[type=submit]');
+  if(f.id==="courseF"){
+    const c = { id:S.edit.id || ($("#cId")&&$("#cId").value.trim()) || "", title:$("#cTitle").value.trim(), kind:$("#cKind").value, category:$("#cCat").value.trim(),
+      short:$("#cShort").value.trim(), details:$("#cDet").value, includes:$("#cIncl").value.split("\n").map(s=>s.trim()).filter(Boolean),
+      price:$("#cPrice").value, oldPrice:$("#cOld").value, image:$("#cImg").value.trim(), video:$("#cVid").value.trim(), driveUrl:$("#cDrive").value.trim(),
+      published:$("#cPub").checked, featured:$("#cFeat").checked, sort:$("#cSort").value };
+    const err = !c.title ? "اكتب اسم الكورس" : (c.oldPrice && +c.oldPrice <= +c.price) ? "السعر قبل الخصم لازم يكون أكبر من السعر الحالي" : "";
+    const el=$("#cErr"); el.textContent=err; el.hidden=!err; if(err) return;
+    busy(btn,true);
+    try{ await api("admin.course.save",{ course:c }); S.edit=null; await load("courses",true); toast("انحفظ الكورس ✔"); render(); }catch(er){ busy(btn,false); el.textContent=er.msg; el.hidden=false; }
+  }
+  if(f.id==="couponF"){
+    const k = { code:$("#kCode").value.trim().toUpperCase(), percent:$("#kPct").value, expires:$("#kExp").value, maxUses:$("#kMax").value, active:$("#kAct").checked,
+      courseIds:[...document.querySelectorAll("[data-kc]:checked")].map(i=>i.value).join(",") };
+    busy(btn,true);
+    try{ await api("admin.coupon.save",{ coupon:k }); S.ucoupon=null; await load("coupons",true); toast("انحفظ الكوبون ✔"); render(); }catch(er){ busy(btn,false); const el=$("#kErr"); el.textContent=er.msg; el.hidden=false; }
+  }
+  if(f.id==="setF"){
+    syncPlans();
+    const plans = S.plans.filter(p=>p.name).map(p=>({ name:p.name, price:+p.price||0, period:p.period||"", desc:p.desc||"" }));
+    const s = { payNumber:$("#sPayNo").value.trim(), payName:$("#sPayName").value.trim(), whatsapp:$("#sWa").value.replace(/\D/g,""), notifyEmail:$("#sMail").value.trim(),
+      admins:$("#sAdm").value.trim(), trainerPlans:JSON.stringify(plans) };
+    if(!s.admins){ toast("لازم يكون فيه إيميل أدمن واحد على الأقل",true); return; }
+    busy(btn,true);
+    try{ await api("admin.settings.save",{ settings:s }); S.plans=null; await load("settings",true); toast("انحفظت الإعدادات ✔"); render(); }catch(er){ busy(btn,false); toast(er.msg,true); }
+  }
+});
+
+/* ═════ البداية ═════ */
+(async function init(){
+  if(!S.token) return gate("auth");
+  try{
+    const j = await api("me"); S.user = j.user;
+    if(!S.user.isAdmin) return gate("forbidden");
+    shell(); await load("overview"); render();
+  }catch(e){ if(e.message==="auth") return; gate("auth"); }
+})();
+</script>
+</body>
+</html>
