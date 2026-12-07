@@ -200,7 +200,8 @@ function gate(kind){
 const busy = (btn,on) => { if(!btn) return; if(on){ btn.dataset.l=btn.innerHTML; btn.innerHTML='<span class="spin"></span>'; btn.disabled=true } else { btn.innerHTML=btn.dataset.l||btn.innerHTML; btn.disabled=false } };
 
 /* ═════ الهيكل ═════ */
-const PAGES = [["overview","نظرة عامة","home"],["orders","الطلبات","orders"],["courses","الكورسات","courses"],["users","المستخدمين","users"],["coupons","الكوبونات","coupons"],["settings","الإعدادات","settings"]];
+const PAGES = [["overview","نظرة عامة","home"],["orders","الطلبات","orders"],["courses","الكورسات","courses"],["users","المستخدمين","users"],["coupons","الكوبونات","coupons"],["plans","الباقات","star"],["trainers","المدربين","mic"],["events","الدورات المباشرة","cal"],["services","الخدمات التسويقية","megaphone"],["settings","الإعدادات","settings"]];
+const EXT = { need:{}, calls:{}, pages:{}, click:[], submit:[], change:[] };
 function shell(){
   const pend = S.data.overview ? S.data.overview.pending : 0;
   $("#root").innerHTML = `<div class="app"><aside>
@@ -217,8 +218,9 @@ async function go(page){
   window.scrollTo(0,0);
 }
 async function load(page, force){
-  const need = { overview:["overview","orders"], orders:["orders"], courses:["courses"], users:["users","courses"], coupons:["coupons","courses"], settings:["settings"] }[page] || [];
+  const need = { overview:["overview","orders"], orders:["orders"], courses:["courses","trainers"], users:["users","courses"], coupons:["coupons","courses"], settings:["settings"] }[page] || EXT.need[page] || [];
   const calls = { overview:()=>api("admin.overview"), orders:()=>api("admin.orders"), courses:()=>api("admin.courses"), users:()=>api("admin.users"), coupons:()=>api("admin.coupons"), settings:()=>api("admin.settings") };
+  Object.assign(calls, EXT.calls);
   try{
     await Promise.all(need.filter(k=>force||!S.data[k]).map(async k => { const j = await calls[k](); S.data[k] = k==="overview" ? j : j[k]; }));
   }catch(e){ toast(e.msg,true); }
@@ -227,7 +229,7 @@ const loadingHTML = `<div class="empty"><span class="spin"></span></div>`;
 
 function render(){
   const m = $("#main"); if(!m) return;
-  const P = { overview:pOverview, orders:pOrders, courses:pCourses, users:pUsers, coupons:pCoupons, settings:pSettings }[S.page];
+  const P = Object.assign({ overview:pOverview, orders:pOrders, courses:pCourses, users:pUsers, coupons:pCoupons, settings:pSettings }, EXT.pages)[S.page];
   m.innerHTML = P();
   const pend = S.data.overview ? S.data.overview.pending : (S.data.orders||[]).filter(o=>o.status==="pending").length;
   const b = document.querySelector('[data-page="orders"]');
@@ -313,6 +315,8 @@ function courseForm(c){
     <div class="field full"><label for="cVid">رابط فيديو تعريفي (اختياري، ملف mp4)</label><input id="cVid" type="url" dir="ltr" value="${esc(c.video)}"></div>
     <div class="field full"><label for="cDrive">رابط مجلد الكورس في Google Drive</label><input id="cDrive" type="url" dir="ltr" value="${esc(c.driveUrl)}" placeholder="https://drive.google.com/drive/folders/...">
       <span class="hint">هذا المجلد اللي فيه الورشة والملف العملي. لا تشاركه مع أحد بنفسك، المنصة تعطي كل مشتري صلاحية المشاهدة لإيميله تلقائياً لما تقبل طلبه. ولازم يكون المجلد في نفس حساب جوجل اللي فيه الكود.</span></div>
+    <div class="field full"><label for="cTr">المدرب صاحب الورشة (لحساب أرباحه)</label><select id="cTr"><option value="">— ورشة زوّاد —</option>${(S.data.trainers||[]).map(t=>`<option value="${esc(t.userId)}" ${c.trainerId===t.userId?"selected":""}>${esc(t.name)} (${esc(t.email)})</option>`).join("")}</select>
+      <span class="hint">إذا اخترت مدرب، تنحسب له أرباحه من مبيعات هذي الورشة بعد خصم عمولة زوّاد.</span></div>
     <label class="switch"><input type="checkbox" id="cPub" ${c.published?"checked":""}>منشور (يظهر في المنصة)</label>
     <label class="switch"><input type="checkbox" id="cFeat" ${c.featured?"checked":""}>مميّز (يطلع أول)</label>
     <div class="field"><label for="cSort">الترتيب</label><input id="cSort" type="number" dir="ltr" value="${c.sort||0}"><span class="hint">الرقم الأصغر يطلع أول</span></div>
@@ -380,7 +384,7 @@ function pCoupons(){
 function pSettings(){
   const s = S.data.settings;
   if(!s) return head("الإعدادات") + loadingHTML;
-  let plans = []; try{ plans = JSON.parse(s.trainerPlans||"[]") }catch(e){}
+  let plans = []; try{ plans = JSON.parse(s.services||"[]") }catch(e){}
   S.plans = S.plans || plans;
   return head("الإعدادات") + `<form class="card grid" id="setF" novalidate>
     <h2 class="full" style="font-size:1.05rem">الدفع والتواصل</h2>
@@ -389,15 +393,18 @@ function pSettings(){
     <div class="field"><label for="sWa">رقم واتساب المنصة (مع ٩٦٨)</label><input id="sWa" dir="ltr" value="${esc(s.whatsapp)}"></div>
     <div class="field"><label for="sMail">إيميل إشعارات الطلبات</label><input id="sMail" type="email" dir="ltr" value="${esc(s.notifyEmail)}" placeholder="فاضي = إيميل حساب جوجل حق الكود"></div>
     <div class="field full"><label for="sAdm">إيميلات الإدارة</label><input id="sAdm" dir="ltr" value="${esc(s.admins)}"><span class="hint">افصل بينها بفاصلة. أي أحد يسجّل بهالإيميلات يصير أدمن.</span></div>
-    <h2 class="full" style="font-size:1.05rem;margin-top:8px">باقات المدربين</h2>
-    <span class="hint full">تظهر للمدربين في تبويب «المدرّب» في ملفهم.</span>
+    <h2 class="full" style="font-size:1.05rem;margin-top:8px">الورش المسجّلة للمدربين</h2>
+    <div class="field"><label for="sComm">عمولة زوّاد من مبيعات الورش المسجّلة ٪</label><input id="sComm" type="number" min="0" max="100" dir="ltr" value="${esc(s.commission||20)}"></div>
+    <div class="field"><label for="sBuy">رسوم أخذ ملفات الورشة (ر.ع.)</label><input id="sBuy" type="number" min="0" step="0.5" dir="ltr" value="${esc(s.fileBuyoutFee)}" placeholder="مثلاً 30"><span class="hint">لو المدرب طلع من المنصة وبغى ياخذ الملفات اللي صممتوها.</span></div>
+    <h2 class="full" style="font-size:1.05rem;margin-top:8px">أسعار الخدمات التسويقية</h2>
+    <span class="hint full">يشوفها المدرب في مساحته، والسعر ينخصم تلقائياً حسب خصم باقته.</span>
     <div class="full list" id="plans">${S.plans.map((p,i)=>`<div class="plan">
-      <div class="field"><label class="hint">اسم الباقة</label><input data-pl="name" data-i="${i}" value="${esc(p.name)}"></div>
-      <div class="field"><label class="hint">السعر</label><input data-pl="price" data-i="${i}" type="number" step="0.001" dir="ltr" value="${esc(p.price)}"></div>
-      <div class="field"><label class="hint">المدة</label><input data-pl="period" data-i="${i}" value="${esc(p.period)}" placeholder="شهرياً"></div>
-      <div class="field d"><label class="hint">الوصف والمزايا</label><input data-pl="desc" data-i="${i}" value="${esc(p.desc)}"></div>
-      <button class="btn danger sm" type="button" data-delp="${i}" aria-label="حذف الباقة">${sv("trash",16)}</button></div>`).join("")}</div>
-    <div class="full"><button class="btn ghost sm" type="button" data-addp>${sv("plus",16)}إضافة باقة</button></div>
+      <div class="field"><label class="hint">اسم الخدمة</label><input data-pl="name" data-i="${i}" value="${esc(p.name)}"></div>
+      <div class="field"><label class="hint">السعر (ر.ع.)</label><input data-pl="price" data-i="${i}" type="number" step="0.5" dir="ltr" value="${esc(p.price)}"></div>
+      <div class="field"><label class="hint">المعرّف</label><input data-pl="id" data-i="${i}" dir="ltr" value="${esc(p.id)}" placeholder="reel"></div>
+      <div class="field d"><label class="hint">الوصف</label><input data-pl="desc" data-i="${i}" value="${esc(p.desc)}"></div>
+      <button class="btn danger sm" type="button" data-delp="${i}" aria-label="حذف الخدمة">${sv("trash",16)}</button></div>`).join("")}</div>
+    <div class="full"><button class="btn ghost sm" type="button" data-addp>${sv("plus",16)}إضافة خدمة</button></div>
     <div class="formbar"><button class="btn primary" type="submit">${sv("check",18)}حفظ الإعدادات</button></div></form>`;
 }
 
@@ -414,6 +421,7 @@ async function toPayload(f, max=1600){
 /* ═════ الأحداث ═════ */
 document.addEventListener("click", async e => {
   const t = e.target.closest("button,[data-page]"); if(!t) return;
+  for(const h of EXT.click){ if(await h(t, e)) return; }
   const d = t.dataset;
   if(d.page){ go(d.page); return; }
   if(d.refresh!==undefined){ busy(t,true); await load(S.page,true); if(S.page!=="overview"&&S.data.overview) S.data.overview=null; render(); return; }
@@ -452,7 +460,7 @@ document.addEventListener("click", async e => {
   if(d.editk){ S.ucoupon = Object.assign({}, (S.data.coupons||[]).find(k=>k.code===d.editk)); render(); return; }
   if(d.delk){ if(!confirm("حذف الكوبون؟")) return; busy(t,true);
     try{ await api("admin.coupon.delete",{ code:d.delk }); S.ucoupon=null; await load("coupons",true); toast("انحذف"); render(); }catch(err){ busy(t,false); toast(err.msg,true); } return; }
-  if(d.addp!==undefined){ syncPlans(); S.plans.push({ name:"", price:"", period:"شهرياً", desc:"" }); render(); return; }
+  if(d.addp!==undefined){ syncPlans(); S.plans.push({ id:"", name:"", price:"", desc:"" }); render(); return; }
   if(d.delp!==undefined){ syncPlans(); S.plans.splice(+d.delp,1); render(); return; }
 });
 function syncPlans(){ document.querySelectorAll("[data-pl]").forEach(i => { const p=S.plans[+i.dataset.i]; if(p) p[i.dataset.pl] = i.value; }); }
@@ -463,6 +471,7 @@ document.addEventListener("input", e => {
   if(e.target.id==="cImg"){ const v=e.target.value.trim(); $("#cPv").innerHTML = v?`<img src="${esc(v)}" alt="">`:sv("up",22); }
 });
 document.addEventListener("change", async e => {
+  for(const h of EXT.change){ if(await h(e)) return; }
   if(e.target.dataset.urole){ try{ await api("admin.user.save",{ id:e.target.dataset.urole, role:e.target.value }); toast("تم"); await load("users",true); render(); }catch(err){ toast(err.msg,true); } }
   if(e.target.id==="cImgF"){ const f=e.target.files[0]; if(!f) return; const lb=e.target.closest("label"); lb.style.opacity=.6; $("#cPv").innerHTML='<span class="spin"></span>';
     try{ const j=await api("admin.upload",{ file:await toPayload(f) }); $("#cImg").value=j.url; $("#cPv").innerHTML=`<img src="${esc(j.url)}" alt="">`; toast("انرفعت الصورة"); }
@@ -471,10 +480,11 @@ document.addEventListener("change", async e => {
 document.addEventListener("submit", async e => {
   e.preventDefault();
   const f=e.target, btn=f.querySelector('[type=submit]');
+  for(const h of EXT.submit){ if(await h(f, btn)) return; }
   if(f.id==="courseF"){
     const c = { id:S.edit.id || ($("#cId")&&$("#cId").value.trim()) || "", title:$("#cTitle").value.trim(), kind:$("#cKind").value, category:$("#cCat").value.trim(),
       short:$("#cShort").value.trim(), details:$("#cDet").value, includes:$("#cIncl").value.split("\n").map(s=>s.trim()).filter(Boolean),
-      price:$("#cPrice").value, oldPrice:$("#cOld").value, image:$("#cImg").value.trim(), video:$("#cVid").value.trim(), driveUrl:$("#cDrive").value.trim(),
+      price:$("#cPrice").value, oldPrice:$("#cOld").value, image:$("#cImg").value.trim(), video:$("#cVid").value.trim(), driveUrl:$("#cDrive").value.trim(), trainerId:($("#cTr")||{}).value||"",
       published:$("#cPub").checked, featured:$("#cFeat").checked, sort:$("#cSort").value };
     const err = !c.title ? "اكتب اسم الكورس" : (c.oldPrice && +c.oldPrice <= +c.price) ? "السعر قبل الخصم لازم يكون أكبر من السعر الحالي" : "";
     const el=$("#cErr"); el.textContent=err; el.hidden=!err; if(err) return;
@@ -489,9 +499,9 @@ document.addEventListener("submit", async e => {
   }
   if(f.id==="setF"){
     syncPlans();
-    const plans = S.plans.filter(p=>p.name).map(p=>({ name:p.name, price:+p.price||0, period:p.period||"", desc:p.desc||"" }));
+    const plans = S.plans.filter(p=>p.name).map((p,i)=>({ id:(p.id||"").trim().toLowerCase().replace(/[^a-z0-9-]/g,"") || "svc"+(i+1), name:p.name, price:+p.price||0, desc:p.desc||"" }));
     const s = { payNumber:$("#sPayNo").value.trim(), payName:$("#sPayName").value.trim(), whatsapp:$("#sWa").value.replace(/\D/g,""), notifyEmail:$("#sMail").value.trim(),
-      admins:$("#sAdm").value.trim(), trainerPlans:JSON.stringify(plans) };
+      admins:$("#sAdm").value.trim(), services:JSON.stringify(plans), commission:$("#sComm").value||"20", fileBuyoutFee:$("#sBuy").value };
     if(!s.admins){ toast("لازم يكون فيه إيميل أدمن واحد على الأقل",true); return; }
     busy(btn,true);
     try{ await api("admin.settings.save",{ settings:s }); S.plans=null; await load("settings",true); toast("انحفظت الإعدادات ✔"); render(); }catch(er){ busy(btn,false); toast(er.msg,true); }
@@ -508,5 +518,6 @@ document.addEventListener("submit", async e => {
   }catch(e){ if(e.message==="auth") return; gate("auth"); }
 })();
 </script>
+<script src="trainers.js?v=1"></script>
 </body>
 </html>
