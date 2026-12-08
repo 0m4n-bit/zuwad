@@ -547,7 +547,7 @@ function authHTML(q){
           <button type="button" data-role="trainer" aria-pressed="${role==="trainer"}"><b>مدرّب</b><span>أبي أحوّل خبرتي لكورس</span></button></div></div>
         <div class="field"><label for="aName">الاسم</label><input id="aName" autocomplete="name" required></div>`:""}
       <div class="field"><label for="aEmail">الإيميل</label><input id="aEmail" type="email" dir="ltr" autocomplete="email" value="${esc(S.aemail||"")}" required>
-        ${mode==="register"?`<span class="hint">يفضّل Gmail، لأن محتوى الكورسات على Google Drive ويفتح بنفس الإيميل.</span>`:""}</div>
+        ${mode==="register"?`<span class="hint">يفضّل Gmail، لأن محتوى الكورسات على Google Drive ويفتح بنفس الإيميل. وإذا ما لقيت إيميلاتنا، شيّك على Spam واضغط «ليس رسالة غير مرغوب فيها».</span>`:""}</div>
       ${mode==="register"?`<div class="field"><label for="aPh">رقم الهاتف (واتساب)</label><input id="aPh" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="9XXXXXXX"></div>`:""}
       <div class="field"><label for="aPw">كلمة المرور</label><input id="aPw" type="password" dir="ltr" autocomplete="${mode==="register"?"new-password":"current-password"}" required minlength="6">
         ${mode==="register"?`<span class="hint">٦ أحرف أو أكثر</span>`:""}</div>
