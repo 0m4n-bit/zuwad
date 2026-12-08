@@ -224,12 +224,18 @@ V.event = ([id]) => {
   else if(S.user && t.userId === S.user.id) cta = `<a class="btn ghost block" href="#/profile" data-ptab-go="studio">هذي دورتك — افتح مساحة المدرّب</a>`;
   else if(full) cta = `<button class="btn ghost block" disabled>المقاعد اكتملت</button>`;
   else if(!S.user) cta = `<a class="btn primary block" href="#/profile?next=event/${encodeURIComponent(e.id)}">${sv("user")}سجّل دخولك عشان تسجّل</a>`;
-  else cta = `<form class="stack" id="evRegF" data-id="${esc(e.id)}" novalidate>
+  else cta = `<form class="stack" id="evRegF" data-id="${esc(e.id)}" data-needrc="${e.price&&e.payNumber?1:0}" novalidate>
+      ${e.price ? (e.payNumber ? `<div class="pay"><b>حوّل ${omr(e.price)} ر.ع. للمدرب على:</b>
+          <div class="r"><span class="no num" dir="ltr">+968 ${esc(String(e.payNumber).replace(/^\+?968/,"").replace(/(\d{4})(\d{4})/,"$1 $2"))}</span><button type="button" class="btn ghost sm" data-copy="${esc(e.payNumber)}">نسخ الرقم</button></div>
+          ${e.payName?`<small>باسم: <b dir="ltr">${esc(e.payName)}</b></small>`:""}</div>
+        <div class="field"><label>صورة إيصال التحويل</label><label class="up ${S.erRc?"has":""} ${S.erUp==="ok"?"ok":""}"><input type="file" accept="image/*" id="erRc">
+          <div class="th">${S.erRcURL?`<img src="${S.erRcURL}" alt="">`:sv("img",24)}</div><span id="erRcTxt">${{up:"جارٍ رفع الإيصال…",ok:"✔ تم رفع الإيصال",fail:"ما انرفع، اختر الصورة مرة ثانية"}[S.erUp]||"اضغط واختر صورة الإيصال"}</span></label></div>`
+        : `<div class="note">المدرب بيتواصل معك بعد التسجيل بخصوص طريقة الدفع.</div>`) : ""}
       <div class="field"><label for="erPh">رقم الهاتف (واتساب)</label><input id="erPh" type="tel" dir="ltr" value="${esc(S.user.phone||"")}" placeholder="9XXXXXXX"></div>
       <div class="field"><label for="erNote">ملاحظة للمدرب (اختياري)</label><input id="erNote"></div>
       <span class="err" id="erErr" hidden></span>
       <button class="btn primary block" type="submit">${sv("check")}${e.price?"سجّل في الدورة":"سجّل مجاناً"}</button>
-      ${e.price?`<p class="hint">الدفع يكون مع المدرب مباشرة. بعد ما تسجّل، المدرب يتواصل معك ويأكد مقعدك.</p>`:""}</form>`;
+      ${e.price?`<p class="hint">الدفع يروح للمدرب مباشرة، وهو اللي يأكد مقعدك بعد ما يتأكد من الإيصال.</p>`:""}</form>`;
   return `<div class="wrap"><a class="back" href="#/">${sv("back",18)}الرئيسية</a>
   <div class="cpage evp">
     <div style="display:grid;gap:14px">
@@ -422,7 +428,7 @@ function eventForm(e){
       ${perks.includes("meeting")?`<input id="eMeet" type="url" dir="ltr" value="${esc(e.meetingLink)}" placeholder="https://"><span class="hint">يظهر للمسجّلين المؤكدين بس.</span>`
         :`<div class="lock">${sv("star")}<span>إضافة رابط الاجتماع متاحة من الباقة الأساسية. تقدر ترسله للمسجّلين بنفسك.</span></div>`}</div>
     <div class="grid2"><div class="field"><label for="ePrice">السعر (ر.ع.) — صفر = مجانية</label><input id="ePrice" type="number" min="0" step="0.5" inputmode="decimal" dir="ltr" value="${e.price||0}" ${canPaid?"":"max=0"}>
-        ${canPaid?`<span class="hint">المتدرب يدفع لك مباشرة.</span>`:`<span class="hint">الدورات المدفوعة متاحة من الباقة الأساسية. <button type="button" class="link" data-stab="plan">رقّي باقتك</button></span>`}</div>
+        ${canPaid?`<span class="hint">المسجّل يحوّل لك مباشرة ويرفع الإيصال.${(st.profile||{}).payNumber?"":` <button type="button" class="link" data-stab="page">أضف رقم التحويل حقك</button>`}</span>`:`<span class="hint">الدورات المدفوعة متاحة من الباقة الأساسية. <button type="button" class="link" data-stab="plan">رقّي باقتك</button></span>`}</div>
       <div class="field"><label for="eSeats">عدد المقاعد (اختياري)</label><input id="eSeats" type="number" min="0" inputmode="numeric" dir="ltr" value="${e.seats||""}" placeholder="بدون حد"></div></div>
     <div class="field"><label>المواعيد</label><div class="list" id="sess">${ss.map((s,i)=>sessRow(s,i,ss.length)).join("")}</div>
       <button type="button" class="btn ghost sm" data-add-sess style="justify-self:start">${sv("plus",16)}إضافة جلسة</button></div>
@@ -462,7 +468,8 @@ function sRegs(){
       ${R&&R.canExport?`<button class="btn ghost sm" data-export="${esc(id)}" style="margin-inline-start:auto">${sv("down",16)}تحميل Excel</button>`:`<span class="pill2 gold" style="margin-inline-start:auto">${sv("star",14)}Excel في الاحترافية</span>`}</div></div>
     ${!R?loading:R.regs.length?`<div class="list">${R.regs.map(r=>`<div class="regrow"><div class="h"><div><b>${esc(r.name)}</b> <small style="color:var(--muted)" dir="ltr">${esc(r.phone||"")}</small><br><small style="color:var(--muted)" dir="ltr">${esc(r.email)}</small></div>
         <span class="pill2 ${r.status==="confirmed"?"ok":r.status==="cancelled"?"warn":"gold"}">${{pending:"بانتظار التأكيد",confirmed:"مؤكد",cancelled:"ملغي"}[r.status]}</span></div>
-        ${r.note?`<small style="color:var(--muted)">ملاحظة المتدرب: ${esc(r.note)}</small>`:""}
+        ${r.note?`<small style="color:var(--muted)">ملاحظة المسجّل: ${esc(r.note)}</small>`:""}
+        ${r.receiptUrl?`<a class="btn soft sm" style="justify-self:start" href="${esc(r.receiptUrl)}" target="_blank" rel="noopener">${sv("img",16)}عرض إيصال التحويل</a>`:""}
         <div class="a">${r.status!=="confirmed"?`<button class="btn primary sm" data-reg="${esc(r.id)}" data-st="confirmed">${sv("check",16)}تأكيد</button>`:""}
           ${r.status!=="cancelled"?`<button class="btn ghost sm" data-reg="${esc(r.id)}" data-st="cancelled">إلغاء</button>`:`<button class="btn ghost sm" data-reg="${esc(r.id)}" data-st="pending">استرجاع</button>`}
           ${ev.price?`<button class="btn ${r.paid?"soft":"ghost"} sm" data-reg="${esc(r.id)}" data-paid="${r.paid?0:1}">${r.paid?"✔ مدفوع":"سجّل الدفع"}</button>`:""}
@@ -486,6 +493,10 @@ function sPage(){
     <div class="field"><label for="pBio">نبذة عنك</label><textarea id="pBio" rows="5" style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px">${esc(pr.bio)}</textarea></div>
     <div class="field"><label>حساباتك</label><div class="grid2">${[["instagram","إنستقرام","@"],["x","X","@"],["tiktok","تيك توك","@"],["youtube","يوتيوب","رابط"],["linkedin","لينكدإن","رابط"],["website","موقعك","رابط"]].map(([k,l,ph])=>`<input data-soc="${k}" dir="ltr" placeholder="${l} (${ph})" value="${esc(so[k]||"")}">`).join("")}</div></div>
     <div class="field"><label for="pAcc">لون صفحتك</label>${canAcc?`<input id="pAcc" type="color" value="${esc(pr.accentRaw||"#651F2A")}" style="width:80px;padding:2px">`:`<div class="lock">${sv("star")}<span>تخصيص شكل الصفحة متاح في الاحترافية وفوق.</span></div>`}</div>
+    <h3 style="margin-top:4px">استلام مبالغ دوراتك المباشرة</h3>
+    <p class="hint">يظهر للمسجّلين في دوراتك المدفوعة عشان يحوّلون لك مباشرة ويرفعون الإيصال.</p>
+    <div class="grid2"><div class="field"><label for="pPayNo">رقم التحويل</label><input id="pPayNo" dir="ltr" inputmode="tel" value="${esc(pr.payNumber)}" placeholder="9XXXXXXX"></div>
+      <div class="field"><label for="pPayNm">اسم المستفيد</label><input id="pPayNm" dir="ltr" value="${esc(pr.payName)}"></div></div>
     <h3 style="margin-top:4px">استلام أرباح الورش المسجّلة</h3>
     <div class="field"><label>كل متى تبي نحوّل لك؟</label><div class="seg" role="group"><button type="button" data-payout="weekly" aria-pressed="${pr.payout==="weekly"}">أسبوعياً</button><button type="button" data-payout="monthly" aria-pressed="${pr.payout!=="weekly"}">شهرياً</button></div></div>
     <div class="field"><label for="pPayInfo">رقم التحويل أو الحساب البنكي</label><input id="pPayInfo" dir="ltr" value="${esc(pr.payoutInfo)}"></div>
@@ -619,6 +630,7 @@ HOOKS.click.push(async (t, e) => {
     if(!S.studio) loadStudio().then(rerender);
     return true;
   }
+  if(d.copy){ try{ await navigator.clipboard.writeText(d.copy); toast("نسخنا الرقم"); }catch(_){ toast(d.copy); } return true; }
   if(d.shareEv){ share(d.title, "/event/" + d.shareEv); return true; }
   if(d.shareT){ share(d.title, "/t/" + d.shareT); return true; }
   if(d.cancelReg){ if(!confirm("تبي تلغي تسجيلك؟")) return true; busy(t,true);
@@ -653,6 +665,15 @@ HOOKS.change.push(e => {
       .catch(err => { pv.innerHTML = sv("img",22); toast(err.msg || "ما انرفعت الصورة"); });
     return true;
   }
+  if(el.id === "erRc"){
+    const f = el.files[0]; if(!f) return true;
+    if(S.erRcURL) URL.revokeObjectURL(S.erRcURL);
+    S.erRc = f; S.erRcURL = URL.createObjectURL(f); S.erUp = "up";
+    const box = el.closest(".up"); box.classList.add("has"); box.querySelector(".th").innerHTML = `<img src="${S.erRcURL}" alt="">`; $("#erRcTxt").textContent = "جارٍ رفع الإيصال…";
+    S.erJob = toPayload(f).then(p => api("upload",{ file:p },{ timeout:45000 })).then(j => { S.erUp = "ok"; const x = $("#erRcTxt"); if(x){ x.textContent = "✔ تم رفع الإيصال"; x.closest(".up").classList.add("ok"); } return j; })
+      .catch(() => { S.erUp = "fail"; const x = $("#erRcTxt"); if(x) x.textContent = "ما انرفع، اختر الصورة مرة ثانية"; return null; });
+    return true;
+  }
   if(el.id === "subRc"){
     const f = el.files[0]; if(!f) return true;
     if(S.subRcURL) URL.revokeObjectURL(S.subRcURL);
@@ -672,9 +693,13 @@ HOOKS.submit.push(async (f, btn) => {
   if(f.id === "evRegF"){
     const ph = $("#erPh").value.replace(/\D/g,"").replace(/^968/,"");
     if(ph && !/^[79]\d{7}$/.test(ph)){ err("#erErr","اكتب رقم عُماني من ٨ أرقام"); return true; }
-    busy(btn,true,"نسجّلك…");
-    try{ await api("event.register",{ eventId:f.dataset.id, phone: ph ? "+968"+ph : "", note:$("#erNote").value });
-      await loadMy(true); delete S.evCache[f.dataset.id]; toast("تم التسجيل! المدرب بيتواصل معك"); rerender(); }
+    if(f.dataset.needrc === "1" && !S.erRc){ err("#erErr","أرفق صورة إيصال التحويل"); return true; }
+    busy(btn,true, S.erUp==="up" ? "نكمّل رفع الإيصال…" : "نسجّلك…");
+    let rc = null;
+    if(S.erRc){ rc = await S.erJob; if(!rc){ busy(btn,false); err("#erErr","ما انرفع الإيصال، اختر الصورة مرة ثانية"); return true; } }
+    try{ await api("event.register",{ eventId:f.dataset.id, phone: ph ? "+968"+ph : "", note:$("#erNote").value, receiptUrl: rc ? rc.fileUrl : "" });
+      S.erRc = null; S.erRcURL = ""; S.erUp = ""; S.erJob = null;
+      await loadMy(true); delete S.evCache[f.dataset.id]; toast("تم التسجيل! المدرب بيتأكد ويأكد مقعدك"); rerender(); }
     catch(x){ busy(btn,false); err("#erErr", x.msg); }
     return true;
   }
@@ -691,7 +716,8 @@ HOOKS.submit.push(async (f, btn) => {
   if(f.id === "pageF"){
     const socials = {}; document.querySelectorAll("[data-soc]").forEach(i => { if(i.value.trim()) socials[i.dataset.soc] = i.value.trim(); });
     const profile = { slug:$("#pSlug").value.trim().toLowerCase(), title:$("#pTitle").value, city:$("#pCity").value, bio:$("#pBio").value, avatar:$("#pAv").value, cover:$("#pCv").value,
-      accent:($("#pAcc")||{}).value||"", socials, payout:(document.querySelector("[data-payout][aria-pressed=true]")||{}).dataset?.payout||"monthly", payoutInfo:$("#pPayInfo").value };
+      accent:($("#pAcc")||{}).value||"", socials, payout:(document.querySelector("[data-payout][aria-pressed=true]")||{}).dataset?.payout||"monthly", payoutInfo:$("#pPayInfo").value,
+      payNumber:$("#pPayNo").value.trim(), payName:$("#pPayNm").value.trim() };
     busy(btn,true,"نحفظ…");
     try{ const first = !S.studio.profile; await api("trainer.profile.save",{ profile }); await loadStudio(true); S.tCache = {};
       toast(first ? "صفحتك جاهزة!" : "انحفظ"); if(first) S.stab = S.pickPlan ? "plan" : "home"; rerender(); window.scrollTo(0,0); }
