@@ -181,10 +181,18 @@ function eventCard(e){
       ${reg?`<span class="pill2 ${reg.regStatus==="confirmed"?"ok":"gold"}">${reg.regStatus==="confirmed"?"✔ مسجّل":"بانتظار التأكيد"}</span>`:`<span class="pill2 gold">سجّل الحين</span>`}</div></a>`;
 }
 function trainerCard(t){
-  return `<a class="tcard" href="#/t/${encodeURIComponent(t.slug)}" style="${t.accent?`--acc:${esc(t.accent)}`:""}">${avatar(t.avatar, t.name)}
+  const tag = t.page ? `a class="tcard" href="#/t/${encodeURIComponent(t.slug)}"` : `div class="tcard"`;
+  return `<${tag} style="${t.accent?`--acc:${esc(t.accent)}`:""}">${avatar(t.avatar, t.name)}
     <div><b>${esc(t.name)}</b>${t.priority?` <span class="badge-plan">${sv("star",12)}${esc(t.planName)}</span>`:""}</div><small>${esc(t.title||"")}</small>
-    ${t.events?`<span class="pill2">${sv("cal",14)}${t.events} دورة قادمة</span>`:""}</a>`;
+    ${t.events?`<span class="pill2">${sv("cal",14)}${t.events} دورة قادمة</span>`:""}</${t.page?"a":"div"}>`;
 }
+
+/* ═════ المدرب تحت الورشة المسجّلة ═════ */
+window.courseTrainerHTML = function(id){
+  const t = (cfg().courseTrainers||{})[id]; if(!t) return "";
+  const inner = `${avatar(t.avatar, t.name)}<div><small>تقديم</small><b>${esc(t.name)}</b>${t.title?`<small>${esc(t.title)}</small>`:""}</div>`;
+  return t.slug ? `<a class="trainer-chip" href="#/t/${encodeURIComponent(t.slug)}">${inner}</a>` : `<div class="trainer-chip">${inner}</div>`;
+};
 
 /* ═════ الرئيسية: الدورات المباشرة والمدربين ═════ */
 window.homeLiveHTML = function(){
@@ -232,7 +240,7 @@ V.event = ([id]) => {
       </div>
       <div>${e.price?`<span class="price num">${omr(e.price)} <small>ر.ع.</small></span>`:`<span class="price">مجانية</span>`}</div>
       ${cta}
-      <a class="trainer-chip" href="#/t/${encodeURIComponent(t.slug||"")}">${avatar(t.avatar, t.name)}<div><b>${esc(t.name||"")}</b><small>${esc(t.title||"")}</small></div></a>
+      ${t.page?`<a class="trainer-chip" href="#/t/${encodeURIComponent(t.slug||"")}">`:`<div class="trainer-chip">`}${avatar(t.avatar, t.name)}<div><b>${esc(t.name||"")}</b><small>${esc(t.title||"")}</small></div>${t.page?"</a>":"</div>"}
       <button class="btn ghost" data-share-ev="${esc(e.id)}" data-title="${esc(e.title)}">${sv("share",18)}شارك الدورة</button>
     </div></div></div>${footer()}`;
 };
@@ -329,7 +337,7 @@ window.studioHTML = function(){
   if(st.error) return `<div class="note">${esc(st.error)}</div>`;
   if(!st.profile && S.stab !== "page") S.stab = "page";
   const tab = S.stab || "home";
-  const body = { home:sHome, events:sEvents, regs:sRegs, page:sPage, plan:sPlan, earn:sEarn, svc:sSvc }[tab]();
+  const body = { home:sHome, events:sEvents, regs:sRegs, page:sPage, plan:sPlan, earn:sEarn, svc:sSvc, rec:sRec }[tab]();
   return `<div style="display:grid;gap:14px">
     ${st.profile?`<div class="stabs" role="group" aria-label="أقسام مساحة المدرّب">${STABS.map(([k,l,i])=>`<button data-stab="${k}" aria-pressed="${tab===k}">${sv(i,16)}${l}</button>`).join("")}</div>`
       :`<div class="tbanner"><h3>أهلاً فيك <em>كمدرّب</em></h3><p>أول خطوة: جهّز صفحتك العامة. بعدها تقدر تعلن عن دوراتك المباشرة وتستقبل التسجيلات.</p></div>`}
@@ -359,9 +367,12 @@ function sHome(){
         :`<div class="kpi" style="grid-column:span 2"><span>الإحصائيات</span><small style="color:var(--muted)">متاحة من الباقة الأساسية</small></div>`}
       <div class="kpi"><span>رصيد أرباحك</span><b class="num">${omr(st.earnings.balance)}</b></div>
     </div>
-    <div class="sec"><h3>رابط صفحتك<button class="btn ghost sm" data-share-t="${esc(pr.slug)}" data-title="${esc(S.user.name)}">${sv("share",16)}شارك</button></h3>
-      <a href="#/t/${esc(pr.slug)}" dir="ltr" style="font-weight:600;word-break:break-all">${esc(shareLink("/t/"+pr.slug))}</a></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-new-ev>${sv("plus")}أعلن عن دورة جديدة</button><button class="btn soft" data-stab="svc">${sv("megaphone")}اطلب ريل أو بوست</button></div>`;
+    ${(st.plan.perks||[]).includes("page")
+      ? `<div class="sec"><h3>رابط صفحتك<button class="btn ghost sm" data-share-t="${esc(pr.slug)}" data-title="${esc(S.user.name)}">${sv("share",16)}شارك</button></h3>
+          <a href="#/t/${esc(pr.slug)}" dir="ltr" style="font-weight:600;word-break:break-all">${esc(shareLink("/t/"+pr.slug))}</a></div>`
+      : `<div class="sec"><h3>صفحتك الخاصة ورابط مشاركتها</h3><div class="lock">${sv("star")}<span>صفحة المدرب الخاصة ورابطها متاحة في الباقة الاحترافية والأعمال. دوراتك تظهر في المنصة وتقدر تشارك رابط كل دورة.</span></div>
+          <button class="btn gold sm" data-stab="plan" style="justify-self:start">رقّي باقتك</button></div>`}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-new-ev>${sv("plus")}أعلن عن دورة جديدة</button><button class="btn soft" data-stab="svc">${sv("megaphone")}اطلب ريل أو بوست</button><button class="btn soft" data-stab="rec">${sv("video")}اطلب بيع ورشة مسجّلة</button></div>`;
 }
 
 const evStatus = { pending:["بانتظار مراجعة زوّاد","gold"], approved:["منشورة","ok"], rejected:["مرفوضة","warn"], hidden:["مخفية","warn"] };
@@ -446,7 +457,7 @@ function sPage(){
   const pr = (S.studio && S.studio.profile) || {}, p = S.studio.plan, so = pr.socials || {};
   const canAcc = (p.perks||[]).includes("customize");
   const suggest = (S.user.email||"").split("@")[0].toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,30);
-  return `<form class="sec" id="pageF" novalidate><h3>صفحتك العامة${pr.slug?`<a class="btn ghost sm" href="#/t/${esc(pr.slug)}">عرض الصفحة</a>`:""}</h3>
+  return `<form class="sec" id="pageF" novalidate><h3>صفحتك العامة${pr.slug&&(p.perks||[]).includes("page")?`<a class="btn ghost sm" href="#/t/${esc(pr.slug)}">عرض الصفحة</a>`:""}</h3>
     <div class="grid2"><div class="field"><label>الصورة الشخصية</label><div class="picker"><div class="pv round" id="pAvPv">${pr.avatar?`<img src="${esc(pr.avatar)}" alt="">`:sv("user",24)}</div>
         <label class="btn ghost sm" style="cursor:pointer">${sv("up",16)}رفع<input type="file" accept="image/*" data-img-for="pAv" hidden></label><input type="hidden" id="pAv" value="${esc(pr.avatar)}"></div></div>
       <div class="field"><label>صورة الغلاف</label><div class="picker"><div class="pv wide" id="pCvPv">${pr.cover?`<img src="${esc(pr.cover)}" alt="">`:sv("img",22)}</div>
@@ -497,7 +508,7 @@ function sEarn(){
       <div class="kpi"><span>انحوّل لك</span><b class="num">${omr(e.paid)}</b></div><div class="kpi" style="background:var(--gold-soft)"><span>رصيدك الحالي</span><b class="num">${omr(e.balance)}</b></div></div>
     <p class="hint">نحوّل لك رصيدك ${S.studio.profile.payout==="weekly"?"كل أسبوع":"نهاية كل شهر"} على: <b dir="ltr">${esc(S.studio.profile.payoutInfo||"— أضفه من «صفحتي»")}</b></p>
     <div class="sec"><h3>مبيعات الورش المسجّلة</h3>${e.sales.length?`<table class="table"><thead><tr><th>التاريخ</th><th>الورشة</th><th>البيع</th><th>ربحك</th></tr></thead><tbody>${e.sales.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${esc(x.course)}</td><td class="num">${omr(x.gross)}</td><td class="num">${omr(x.net)}</td></tr>`).join("")}</tbody></table>`
-      :`<div class="empty"><p>ما فيه مبيعات للحين.</p><p class="hint">تبي تحوّل خبرتك لورشة مسجّلة؟ نصممها ونسوّقها لك مقابل ${e.commission}٪ من المبيعات.</p><a class="btn wa" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc((cfg().settings||{}).whatsapp||"96897842425")}?text=${encodeURIComponent("السلام عليكم، أنا مدرّب في منصة زوّاد وأبي أحوّل ورشتي لورشة مسجّلة.")}">كلّمنا</a></div>`}</div>
+      :`<div class="empty"><p>ما فيه مبيعات للحين.</p><p class="hint">تبي تحوّل خبرتك لورشة مسجّلة؟ نصممها ونسوّقها لك مقابل ${e.commission}٪ من المبيعات.</p><button class="btn primary" style="margin-top:10px" data-stab="rec">${sv("video")}اطلب بيع ورشة مسجّلة</button></div>`}</div>
     ${e.payouts.length?`<div class="sec"><h3>التحويلات</h3><div class="list">${e.payouts.map(p=>`<div class="ord"><div class="t"><b class="num">${omr(p.amount)} ر.ع.</b><small>${fmtDate(p.date)}</small></div>${p.note?`<small>${esc(p.note)}</small>`:""}</div>`).join("")}</div></div>`:""}`;
 }
 
@@ -517,6 +528,48 @@ function sSvc(){
       <small class="num">${fmtDate(x.created)} · ${omr(x.price)} ر.ع.</small>${x.adminNote?`<div class="note">${esc(x.adminNote)}</div>`:""}</div>`).join("")}</div></div>`:""}`;
 }
 
+function sRec(){
+  const w = (cfg().settings||{}).whatsapp || "96897842425", c = cfg().commission || 20;
+  return `<div class="tbanner"><h3>بيع <em>ورشة مسجّلة</em> في زوّاد</h3>
+      <p>نصمم ملفات ورشتك (العرض التقديمي والملف المصاحب)، ونسوّقها بريل موشن وبوست ترويجي على حساب المنصة، ونبيعها في زوّاد. وأنت تاخذ ${100-c}٪ من كل بيعة.</p></div>
+    <form class="sec" id="recF" novalidate><h3>أرسل لنا طلبك</h3>
+      <div class="field"><label for="rwT">اسم الورشة أو موضوعها</label><input id="rwT" placeholder="مثلاً: أساسيات كتابة المحتوى الطبي"></div>
+      <div class="field"><label for="rwA">لمن الورشة؟</label><input id="rwA" placeholder="مثلاً: الصيادلة وطلاب التخصصات الصحية"></div>
+      <div class="field"><label for="rwM">وش جاهز عندك؟</label><select id="rwM" style="background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:6px 10px">
+        <option>عندي ورشة مسجّلة جاهزة</option><option>عندي شرائح ومحتوى بس ما سجّلت</option><option>عندي الفكرة والخبرة بس</option></select></div>
+      <div class="field"><label for="rwD">المدة التقريبية</label><input id="rwD" placeholder="مثلاً: ساعتين"></div>
+      <div class="field"><label for="rwX">تفاصيل إضافية (اختياري)</label><textarea id="rwX" rows="4" style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"></textarea></div>
+      <span class="err" id="rwErr" hidden></span>
+      <button class="btn primary" type="submit">${sv("check")}إرسال الطلب</button>
+      <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${esc(w)}?text=${encodeURIComponent("السلام عليكم، أنا "+(S.user?S.user.name:"")+" مدرّب في منصة زوّاد، وأبي أبيع ورشة مسجّلة في المنصة.")}">أو كلّمنا على واتساب</a></form>`;
+}
+
+/* ═════ الإشعارات ═════ */
+let notifT = 0;
+async function refreshBell(){
+  const b = $("#bellBtn"); if(!b) return;
+  b.hidden = !S.user;
+  if(!S.user){ S.notifUnread = 0; paintBell(); return; }
+  try{ const j = await api("notifs",{ countOnly:true }); S.notifUnread = j.unread; paintBell(); }catch(_){}
+}
+function paintBell(){ const c = $("#bellCount"); if(!c) return; c.textContent = S.notifUnread || 0; c.hidden = !S.notifUnread; }
+window.addEventListener("load", () => { refreshBell(); notifT = setInterval(() => { if(document.visibilityState === "visible") refreshBell(); }, 90000); });
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") refreshBell(); });
+
+V.notifs = () => {
+  if(!S.user) return `<div class="wrap" style="padding-block:24px"><div class="empty"><p>سجّل دخولك عشان تشوف إشعاراتك.</p><a class="btn primary" style="margin-top:12px" href="#/profile">تسجيل الدخول</a></div></div>`;
+  if(!S.notifs){
+    api("notifs").then(j => { S.notifs = j.notifs; rerender(); if(j.unread) api("notifs.read").then(() => { S.notifUnread = 0; paintBell(); }); })
+      .catch(err => { S.notifs = []; toast(err.msg); rerender(); });
+    return `<div class="wrap" style="padding-block:20px">${loading}</div>`;
+  }
+  const list = S.notifs;
+  return `<div class="wrap" style="padding-block:20px;display:grid;gap:12px;max-width:640px"><h2>الإشعارات</h2>
+    ${list.length?`<div class="list">${list.map(n=>`<a class="ord" href="${esc(n.link && n.link.indexOf("admin/")===0 ? n.link : (n.link||"#/profile"))}" style="text-decoration:none;${n.read?"":"border-color:var(--goldc);background:var(--gold-soft)"}">
+      <div class="t"><span>${esc(n.text)}</span>${n.read?"":`<span class="st pending">جديد</span>`}</div><small>${fmtDate(n.created)}</small></a>`).join("")}</div>`
+      :`<div class="empty">${sv("spark",40)}<p>ما عندك إشعارات.</p></div>`}</div>`;
+};
+
 /* ═════ رفع الصور ═════ */
 async function uploadImage(f, max){
   const p = await toPayload(f); // يصغّر الصورة
@@ -525,8 +578,12 @@ async function uploadImage(f, max){
 }
 
 /* ═════ الأحداث ═════ */
-HOOKS.after.push(name => {
-  if(!S.user || (S.studio && S.studio._uid !== S.user.id)){ S.studio = null; S.regsCache = {}; }
+HOOKS.after.push((name, parts, q) => {
+  if(!S.user || (S.studio && S.studio._uid !== S.user.id)){ S.studio = null; S.regsCache = {}; S.notifs = null; }
+  const b = $("#bellBtn"); if(b && b.hidden === !!S.user) refreshBell();
+  if(name !== "notifs") S.notifs = null;
+  if(name === "profile" && q && q.get("studio")){ S.ptab = "studio"; S.stab = q.get("studio"); if(q.get("ev")){ S.regEv = q.get("ev"); S.regsCache = {}; }
+    history.replaceState(null, "", location.pathname + "#/profile"); S.studio = null; }
   if(name === "profile" && S.user && S.user.role === "trainer" && !S.studio) loadStudio().then(rerender);
 });
 
@@ -631,6 +688,15 @@ HOOKS.submit.push(async (f, btn) => {
     try{ await api("trainer.subscribe",{ planId:S.pickPlan, cycle:S.cycle==="yearly"?"yearly":"monthly", receiptId:up.fileId, receiptUrl:up.fileUrl });
       S.pickPlan = null; S.subRc = null; S.subRcURL = ""; S.subUp = ""; S.subJob = null; await loadStudio(true); toast("وصلنا طلبك، بنفعّل باقتك بعد التأكد من الإيصال"); rerender(); }
     catch(x){ busy(btn,false); err("#subErr", x.msg); }
+    return true;
+  }
+  if(f.id === "recF"){
+    const title = $("#rwT").value.trim();
+    if(!title){ err("#rwErr","اكتب اسم الورشة أو موضوعها"); return true; }
+    busy(btn,true,"نرسل…");
+    try{ await api("trainer.recorded.request",{ title, audience:$("#rwA").value, material:$("#rwM").value, duration:$("#rwD").value, details:$("#rwX").value });
+      S.stab = "svc"; await loadStudio(true); toast("وصلنا طلبك، بنتواصل معك قريب"); rerender(); window.scrollTo(0,0); }
+    catch(x){ busy(btn,false); err("#rwErr", x.msg); }
     return true;
   }
   if(f.id === "svcF"){

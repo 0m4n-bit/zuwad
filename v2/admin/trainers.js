@@ -17,11 +17,16 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .perks label{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:500;font-size:.9rem}
 .perks input{accent-color:var(--brand);width:18px;height:18px}
 .subrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.earn{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.earn div{display:grid;gap:0}
+.earn span{font-size:.75rem;color:var(--muted);font-weight:600}
+.earn b{font-family:var(--display);font-size:1.05rem}
+.earn .due{background:var(--gold-soft);border-radius:8px;padding:2px 8px}
 .evrow{display:grid;grid-template-columns:1fr auto;gap:12px}
 .evrow .sch{font-size:.85rem;color:var(--muted)}
 </style>`);
 
-const PERKS = [["files","رفع الملفات المرفقة"],["meeting","روابط الاجتماعات"],["stats","إحصائيات المشاهدات"],["customize","تخصيص شكل الصفحة"],["tags","تصنيف المتدربين"],
+const PERKS = [["page","صفحة خاصة ورابط مشاركة"],["files","رفع الملفات المرفقة"],["meeting","روابط الاجتماعات"],["stats","إحصائيات المشاهدات"],["customize","تخصيص شكل الصفحة"],["tags","تصنيف المتدربين"],
   ["reminders","رسائل تذكير تلقائية"],["certificates","الشهادات الإلكترونية"],["excel","تحميل القوائم Excel"],["coupons","أكواد الخصم"],["reports","تقارير التسجيل والمبيعات"],
   ["priority","أولوية الظهور"],["brand","صفحة بهوية المدرب"],["programs","إدارة عدة برامج"],["team","فريق مساعد"],["support","دعم بأولوية"],["consult","جلسة استشارية شهرية"]];
 const lim = n => n === -1 ? "∞" : n;
@@ -78,7 +83,11 @@ EXT.pages.trainers = () => {
   const tr = S.data.trainers, subs = S.data.subs || [], plans = S.data.plans || [];
   const pend = subs.filter(x => x.status === "pending");
   const pname = id => (plans.find(p=>p.id===id)||{}).name || id;
+  const due = (tr||[]).reduce((s,t)=>s+(t.balance>0?t.balance:0),0), comm = (tr||[]).reduce((s,t)=>s+t.commissionAmount,0);
   return head("المدربين", tr ? `${tr.length} مدرب` : "") +
+    (tr?`<div class="tiles"><div class="tile hl"><span>مستحقات المدربين (باقي نحوّلها)</span><b class="num">${omr(due)}</b><small style="color:rgb(247 240 230/.75)">ر.ع.</small></div>
+      <div class="tile"><span>عمولة زوّاد من الورش المسجّلة</span><b class="num">${omr(comm)}</b><small class="muted">ر.ع.</small></div>
+      <div class="tile"><span>مشتركين في باقات مدفوعة</span><b class="num">${tr.filter(t=>t.plan!=="free").length}</b></div></div>`:"") +
     (pend.length?`<h2 style="font-size:1.1rem;margin-bottom:10px">طلبات اشتراك تنتظر التفعيل</h2><div class="list" style="margin-bottom:20px">${pend.map(x=>{
       const rid=(String(x.receiptUrl||"").match(/[-\w]{25,}/)||[])[0];
       return `<div class="card order"><div class="meta"><div class="l1"><b class="num" dir="ltr">${esc(x.id)}</b><span class="st pending">قيد المراجعة</span><small class="muted">${fmt(x.created)}</small></div>
@@ -91,12 +100,17 @@ EXT.pages.trainers = () => {
       return `<div class="card user"><div class="h"><div class="av">${esc((t.name||"؟").charAt(0))}</div><div><b>${esc(t.name)}</b><small>${esc(t.email)}</small></div>
         <button class="btn ghost sm" data-opentr="${esc(t.userId)}">${open?"إغلاق":"إدارة"}</button></div>
         <div class="tags"><span class="st ${t.plan==="free"?"t":"on"}">${esc(t.planName)}</span>${t.expires&&t.plan!=="free"?`<small class="muted">حتى ${day(t.expires)}</small>`:""}${t.planRaw&&t.planRaw!=="free"&&t.plan==="free"?`<span class="st off">انتهى اشتراك ${esc(pname(t.planRaw))}</span>`:""}
-          <span class="st t">مجانية ${t.usage.free} · مدفوعة ${t.usage.paid}</span>${t.balance>0?`<span class="st pending num">رصيد أرباح ${omr(t.balance)} ر.ع.</span>`:""}
+          <span class="st t">مجانية ${t.usage.free} · مدفوعة ${t.usage.paid}</span>${t.hasProfile?"":`<span class="st off">ما جهّز صفحته</span>`}
           ${t.slug?`<a class="muted" href="../#/t/${esc(t.slug)}" target="_blank" dir="ltr" style="font-size:.84rem">/t/${esc(t.slug)}</a>`:""}</div>
+        <div class="earn"><div><span>مبيعات الورش المسجّلة</span><b class="num">${omr(t.gross)}</b><small class="muted">${t.sales} عملية بيع</small></div>
+          <div><span>عمولة زوّاد (${t.commission}٪)</span><b class="num">${omr(t.commissionAmount)}</b></div>
+          <div><span>أرباح المدرب</span><b class="num">${omr(t.net)}</b></div>
+          <div><span>انحوّل له</span><b class="num">${omr(t.paid)}</b></div>
+          <div class="${t.balance>0?"due":""}"><span>باقي نحوّل له</span><b class="num">${omr(t.balance)}</b><small class="muted">${t.payout==="weekly"?"أسبوعياً":"شهرياً"}</small></div></div>
         ${open?`<div class="more">
-          <div class="row"><b style="font-size:.9rem">تغيير الباقة يدوياً:</b><select id="tp-${esc(t.userId)}">${plans.map(p=>`<option value="${esc(p.id)}" ${p.id===t.plan?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
+          ${t.hasProfile?`<div class="row"><b style="font-size:.9rem">تغيير الباقة يدوياً:</b><select id="tp-${esc(t.userId)}">${plans.map(p=>`<option value="${esc(p.id)}" ${p.id===t.plan?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
             <input type="date" id="te-${esc(t.userId)}" value="${day(t.expires)}" dir="ltr" style="background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:4px 8px">
-            <button class="btn ghost sm" data-setplan="${esc(t.userId)}">حفظ</button></div>
+            <button class="btn ghost sm" data-setplan="${esc(t.userId)}">حفظ</button></div>`:""}
           <div class="row"><b style="font-size:.9rem">تحويل أرباح:</b><small class="muted">يحب يستلم ${t.payout==="weekly"?"أسبوعياً":"شهرياً"} على <b dir="ltr">${esc(t.payoutInfo||"—")}</b></small></div>
           <div class="row"><input type="number" step="0.001" min="0" id="pa-${esc(t.userId)}" dir="ltr" value="${t.balance>0?t.balance:""}" placeholder="المبلغ" style="width:120px;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:4px 8px">
             <input id="pn-${esc(t.userId)}" placeholder="ملاحظة (رقم العملية مثلاً)" style="flex:1;min-width:150px;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:4px 8px">

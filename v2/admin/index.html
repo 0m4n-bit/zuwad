@@ -341,12 +341,12 @@ function pUsers(){
       return `<div class="card user"><div class="h"><div class="av">${esc((u.name||"؟").charAt(0))}</div>
         <div><b>${esc(u.name)}</b><small>${esc(u.email)}</small></div>
         <button class="btn ghost sm" data-openu="${esc(u.id)}">${open?"إغلاق":"إدارة"}</button></div>
-        <div class="tags"><span class="st t">${u.role==="trainer"?"مدرّب":"متدرّب"}</span>${u.isAdmin?`<span class="st pending">أدمن</span>`:""}${u.status==="blocked"?`<span class="st blocked">موقوف</span>`:""}
+        <div class="tags"><span class="st t">${u.role==="trainer"?"مدرّب":"مستخدم"}</span>${u.isAdmin?`<span class="st pending">أدمن</span>`:""}${u.status==="blocked"?`<span class="st blocked">موقوف</span>`:""}
           <span class="st on">${u.courses.length} كورس</span>${u.phone?`<small class="muted" dir="ltr">${esc(u.phone)}</small>`:""}<small class="muted">آخر دخول ${fmt(u.lastLogin)}</small></div>
         ${open?`<div class="more">
           <div class="row"><b style="font-size:.9rem">الكورسات:</b>${u.courses.length?u.courses.map(id=>`<span class="pill">${esc(cname(id))}<button data-revoke="${esc(id)}" data-u="${esc(u.id)}" aria-label="سحب الكورس">×</button></span>`).join(""):`<small class="muted">ما عنده كورسات</small>`}</div>
           ${avail.length?`<div class="row"><select id="g-${esc(u.id)}">${avail.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select><button class="btn ghost sm" data-grant="${esc(u.id)}">${sv("plus",16)}إعطاء كورس مجاناً</button></div>`:""}
-          <div class="row"><select data-urole="${esc(u.id)}"><option value="trainee" ${u.role!=="trainer"?"selected":""}>متدرّب</option><option value="trainer" ${u.role==="trainer"?"selected":""}>مدرّب</option></select>
+          <div class="row"><select data-urole="${esc(u.id)}"><option value="trainee" ${u.role!=="trainer"?"selected":""}>مستخدم</option><option value="trainer" ${u.role==="trainer"?"selected":""}>مدرّب</option></select>
             <button class="btn ghost sm" data-uadmin="${esc(u.id)}">${u.isAdmin?"شيل صلاحية الأدمن":"اجعله أدمن"}</button>
             <button class="btn ${u.status==="blocked"?"ok":"danger"} sm" data-ublock="${esc(u.id)}">${u.status==="blocked"?"إلغاء الإيقاف":"إيقاف الحساب"}</button></div></div>`:""}
       </div>`}).join("")}</div>` : `<div class="empty">ما فيه نتائج.</div>`);
@@ -518,6 +518,6 @@ document.addEventListener("submit", async e => {
   }catch(e){ if(e.message==="auth") return; gate("auth"); }
 })();
 </script>
-<script src="trainers.js?v=1"></script>
+<script src="trainers.js?v=2"></script>
 </body>
 </html>
