@@ -225,7 +225,7 @@ V.event = ([id]) => {
   else if(full) cta = `<button class="btn ghost block" disabled>المقاعد اكتملت</button>`;
   else if(!S.user) cta = `<a class="btn primary block" href="#/profile?next=event/${encodeURIComponent(e.id)}">${sv("user")}سجّل دخولك عشان تسجّل</a>`;
   else cta = `<form class="stack" id="evRegF" data-id="${esc(e.id)}" data-needrc="${e.price&&e.payNumber?1:0}" novalidate>
-      ${e.price ? (e.payNumber ? `<div class="pay"><b>حوّل ${omr(e.price)} ر.ع. للمدرب على:</b>
+      ${e.price ? (e.payNumber ? `<div class="pay"><b>حوّل المبلغ لاعتماد المقعد</b>
           <div class="r"><span class="no num" dir="ltr">+968 ${esc(String(e.payNumber).replace(/^\+?968/,"").replace(/(\d{4})(\d{4})/,"$1 $2"))}</span><button type="button" class="btn ghost sm" data-copy="${esc(e.payNumber)}">نسخ الرقم</button></div>
           ${e.payName?`<small>باسم: <b dir="ltr">${esc(e.payName)}</b></small>`:""}</div>
         <div class="field"><label>صورة إيصال التحويل</label><label class="up ${S.erRc?"has":""} ${S.erUp==="ok"?"ok":""}"><input type="file" accept="image/*" id="erRc">
