@@ -138,7 +138,13 @@ document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
 const cfg = () => S.cfg || {};
 const AR_DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const AR_MON = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
-const pd = s => { const [y,m,d] = String(s||"").split("-").map(Number); return y ? new Date(y, m-1, d) : null; };
+// التاريخ يجي يا "2026-12-20" يا تاريخ كامل من الجدول ("2026-12-19T20:00:00.000Z")
+const pd = s => {
+  if(!s) return null;
+  const str = String(s);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(str)){ const [y,m,d] = str.split("-").map(Number); return new Date(y, m-1, d); }
+  const d = new Date(str); return isNaN(d) ? null : d;
+};
 const dDay = s => { const d = pd(s); return d ? d.getDate() : ""; };
 const dMon = s => { const d = pd(s); return d ? AR_MON[d.getMonth()] : ""; };
 const dLong = s => { const d = pd(s); return d ? `${AR_DAYS[d.getDay()]} ${d.getDate()} ${AR_MON[d.getMonth()]}` : ""; };
@@ -249,8 +255,20 @@ V.event = ([id]) => {
 S.tCache = S.tCache || {};
 V.t = ([slug]) => {
   slug = String(slug||"").toLowerCase();
-  const c = S.tCache[slug];
-  if(!c){ api("trainer",{ slug }).then(j => { S.tCache[slug] = j; rerender(); }).catch(err => { S.tCache[slug] = { error: err.msg }; rerender(); }); return `<div class="wrap" style="padding-block:20px">${loading}</div>`; }
+  let c = S.tCache[slug];
+  if(!c || c.quick){
+    if(!S.tLoading || S.tLoading !== slug){
+      S.tLoading = slug;
+      api("trainer",{ slug }).then(j => { S.tCache[slug] = j; S.tLoading = null; rerender(); })
+        .catch(err => { S.tLoading = null; if(!S.tCache[slug] || S.tCache[slug].quick){ S.tCache[slug] = { error: err.msg }; rerender(); } });
+    }
+    // نعرض الصفحة على طول من بيانات المنصة المحفوظة، ونحدّثها لما يرد الخادم
+    const qt = (cfg().trainers||[]).find(t => t.slug === slug && t.page);
+    if(qt){
+      c = { quick:true, trainer:qt, events:(cfg().events||[]).filter(e => e.trainerId === qt.userId),
+            courses:(cfg().courses||[]).filter(x => x.trainerId === qt.userId) };
+    } else if(!c) return `<div class="wrap" style="padding-block:20px">${loading}</div>`;
+  }
   if(c.error) return `<div class="wrap"><a class="back" href="#/trainers">${sv("back",18)}المدربين</a><div class="empty" style="margin-top:16px">${esc(c.error)}</div></div>`;
   const t = c.trainer, so = t.socials || {};
   const links = [["instagram","إنستقرام",v=>"https://instagram.com/"+v.replace(/^@/,"")],["x","X",v=>"https://x.com/"+v.replace(/^@/,"")],["tiktok","تيك توك",v=>"https://tiktok.com/@"+v.replace(/^@/,"")],
