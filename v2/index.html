@@ -702,10 +702,21 @@ document.addEventListener("submit", async e => {
 });
 
 window.addEventListener("hashchange", route);
-paintBadge();
-route();
-loadConfig().then(() => { rerender(); if(S.token) loadMy().then(rerender); });
+// روابط المشاركة: ‎?t=slug‎ لصفحة المدرب و‎?e=id‎ للدورة (تشتغل حتى لو التطبيق شال الجزء بعد #)
+(function(){
+  const q = new URLSearchParams(location.search), t = q.get("t"), ev = q.get("e");
+  if(t || ev){
+    const h = t ? "#/t/" + encodeURIComponent(t) : "#/event/" + encodeURIComponent(ev);
+    history.replaceState(null, "", location.pathname + h);
+  }
+})();
+// نبدأ بعد ما تحمّل كل الملفات (live.js فيه صفحات المدربين والدورات)
+document.addEventListener("DOMContentLoaded", () => {
+  paintBadge();
+  route();
+  loadConfig().then(() => { rerender(); if(S.token) loadMy().then(rerender); });
+});
 </script>
-<script src="live.js?v=1"></script>
+<script src="live.js?v=2"></script>
 </body>
 </html>

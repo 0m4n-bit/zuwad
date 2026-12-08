@@ -151,7 +151,11 @@ const modeLbl = m => m === "inperson" ? "حضوري" : "أونلاين";
 const regLbl = { pending:"بانتظار تأكيد المدرب", confirmed:"تسجيلك مؤكد", cancelled:"ملغي" };
 const loading = `<div class="skel" style="min-height:160px"></div>`;
 const isTrainer = () => S.user && S.user.role === "trainer";
-const shareLink = path => location.origin + location.pathname + "#" + path;
+const shareLink = path => {
+  const base = location.origin + location.pathname;
+  const m = path.match(/^\/(t|event)\/(.+)$/);
+  return m ? base + "?" + (m[1] === "t" ? "t=" : "e=") + m[2] : base + "#" + path;
+};
 
 async function share(title, path){
   const url = shareLink(path);
