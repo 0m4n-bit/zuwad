@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدي المدرّب الذكي</title>
+<meta name="claude:search" content="مسابقة تفاعلية للفرق تُعرض على شاشة القاعة في ورشة عن استخدام الذكاء الاصطناعي في التدريب. فيها جولات أسئلة بمؤقت، ولوحة نقاط مباشرة، ووسائل مساعدة لكل فريق، وتتويج للفريق الفائز، وبنك أسئلة يعدّله المدرب. تصميم كحلي وتركوازي بزخارف شبكة عصبية، مثل برامج المسابقات التلفزيونية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0E2244;--nv:#15325E;--nv2:#1B3D6E;--tl:#2B8FB0;--tl2:#A8D6E6;--lt:#F2F6FA;--ink:#FFFFFF;--mut:#A9BDD3;--gr:#2F8A62;--rd:#C0434F;--am:#B98632;--gd:#E2B261}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 20px;background:var(--nv2);color:#fff;font-weight:700;transition:transform .12s,background .2s}
+button:hover{background:#24508a}button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tl2);outline-offset:2px}
+button.pri{background:var(--tl);color:#fff}button.pri:hover{background:#3aa3c6}
+button.gh{background:transparent;border:1.5px solid #3E6E99}
+button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#deco{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55}
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;max-width:1400px;margin:0 auto;padding:clamp(14px,2.4vw,32px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand b{font-size:clamp(20px,2.2vw,28px);font-weight:800}
+.brand small{display:block;color:var(--mut);font-size:14px;font-weight:500}
+.emb{width:46px;height:46px;border-radius:50%;background:var(--nv);border:1.5px solid #3E6E99;display:grid;place-items:center;flex:none}
+.foot{margin-top:auto;padding-top:14px;color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.kbd{border:1px solid #3E6E99;border-radius:6px;padding:0 6px;font-size:12px}
+</style>
+<svg id="deco" aria-hidden="true"></svg>
+<div id="app" aria-live="polite">
+  <div class="top"><div class="brand"><span class="emb"></span><div><b>تحدي المدرّب الذكي</b><small>جاري التحميل…</small></div></div></div>
+</div>
+
+<style>
+/* setup */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;margin-top:clamp(16px,4vh,48px)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,5.4vw,64px);line-height:1.05;margin:0 0 12px;font-weight:800}
+.hero p{color:var(--tl2);font-size:clamp(17px,1.6vw,21px);margin:0 0 20px;max-width:34em}
+.pill{display:inline-block;background:var(--nv);border:1.5px solid #3E6E99;border-radius:99px;padding:4px 16px;font-size:15px;font-weight:700;margin-bottom:14px}
+.card{background:rgba(21,50,94,.82);border:1.5px solid #284A78;border-radius:22px;padding:clamp(16px,2vw,26px);backdrop-filter:blur(4px)}
+.card h3{margin:0 0 12px;font-size:19px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:44px;padding:0;font-size:22px}
+.step output{font-size:26px;font-weight:800;min-width:2ch;text-align:center}
+.tn{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
+.tn label{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:6px 10px;border:1.5px solid #284A78}
+.tn i{width:14px;height:14px;border-radius:50%;flex:none}
+.tn input{background:transparent;border:0;font-size:16px;width:100%;padding:6px 0}
+.rl{display:grid;gap:8px;margin:6px 0 16px}
+.rl label{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px;border:1.5px solid #284A78;cursor:pointer}
+.rl input{width:20px;height:20px;accent-color:var(--tl)}
+.rl small{color:var(--mut);margin-inline-start:auto;white-space:nowrap}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.how div{background:var(--nv);border-radius:14px;padding:12px;font-size:15px;color:var(--tl2)}
+.how b{display:block;color:#fff;font-size:16px}
+@media(max-width:560px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+/* scoreboard strip */
+.sb{display:flex;gap:8px;flex-wrap:wrap}
+.tm{display:flex;align-items:center;gap:8px;background:var(--nv);border:2px solid transparent;border-radius:14px;padding:6px 12px;font-weight:700;transition:border-color .2s,transform .2s}
+.tm.on{border-color:var(--tl2);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.tm i{width:12px;height:12px;border-radius:50%}
+.tm span{font-size:15px}
+.tm b{font-size:20px;font-variant-numeric:tabular-nums}
+.tm.pop b{animation:pop .6s}
+@keyframes pop{40%{transform:scale(1.5);color:var(--gd)}}
+</style>
+
+<style>
+/* question */
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:clamp(14px,3vh,30px) 0 10px;flex-wrap:wrap}
+.qmeta{color:var(--tl2);font-weight:700;font-size:clamp(16px,1.5vw,20px)}
+.qmeta em{font-style:normal;color:#fff;background:var(--tl);border-radius:99px;padding:2px 12px;margin-inline-start:8px;font-size:.85em}
+.turn{display:flex;align-items:center;gap:10px;font-size:clamp(18px,1.8vw,24px);font-weight:800}
+.turn i{width:18px;height:18px;border-radius:50%}
+.ring{position:relative;width:clamp(76px,8vw,104px);aspect-ratio:1;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bgc{stroke:#284A78}.ring .fg{stroke:var(--tl2);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s}
+.ring.low .fg{stroke:var(--rd)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(26px,2.8vw,38px);font-variant-numeric:tabular-nums}
+.ring.low b{animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.12)}}
+.qtext{font-size:clamp(26px,3.3vw,46px);line-height:1.25;font-weight:800;margin:6px 0 clamp(16px,3vh,30px);text-wrap:balance;animation:rise .45s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,18px)}
+.opts.v3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:640px){.opts,.opts.v3{grid-template-columns:minmax(0,1fr)}}
+.op{display:flex;align-items:center;gap:14px;text-align:start;min-height:clamp(70px,10vh,104px);padding:14px 18px;border-radius:18px;background:var(--nv);border:2px solid #284A78;font-size:clamp(18px,1.9vw,26px);font-weight:700;animation:rise .45s both}
+.op:hover{background:var(--nv2);border-color:var(--tl)}
+.op .k{flex:none;width:clamp(36px,3.4vw,46px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--tl2);font-size:.85em}
+.op.gone{opacity:.15;pointer-events:none}
+.op.ok{background:var(--gr);border-color:#7fd1aa;animation:okp .5s}
+.op.no{background:var(--rd);border-color:#ff9ea6;animation:shake .45s}
+.op.dim{opacity:.4}
+@keyframes okp{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.v3 .op{justify-content:center;font-size:clamp(24px,2.6vw,36px);min-height:clamp(90px,14vh,140px)}
+.v3 .op .k{display:none}
+.v3 .op[data-v="مسموح"]{border-color:#2F8A62}.v3 .op[data-v="ممنوع"]{border-color:#C0434F}.v3 .op[data-v="بشرط"]{border-color:#B98632}
+.life{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:clamp(14px,2.4vh,24px)}
+.life span{color:var(--mut);font-size:15px}
+.life button{background:transparent;border:1.5px dashed var(--tl);color:var(--tl2);padding:8px 16px}
+.life button.act{background:var(--tl);color:#fff;border-style:solid}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-inline-start:auto}
+.exp{margin-top:clamp(14px,2.4vh,24px);background:rgba(242,246,250,.08);border:1.5px solid #3E6E99;border-radius:18px;padding:16px 20px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;animation:rise .4s both}
+.exp .res{font-size:clamp(20px,2vw,28px);font-weight:800}
+.exp .res.ok{color:#8fe0b8}.exp .res.no{color:#ff9ea6}
+.exp p{margin:4px 0 0;color:var(--tl2);font-size:clamp(16px,1.5vw,20px)}
+.steal{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.steal span{color:var(--mut);font-size:15px}
+.steal button{background:var(--bg);border:1.5px solid #3E6E99;padding:6px 14px;display:flex;gap:8px;align-items:center}
+.steal i{width:12px;height:12px;border-radius:50%}
+</style>
+
+<style>
+/* round intro + board + crown */
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px 0}
+.rn{font-size:clamp(18px,1.8vw,24px);color:var(--tl2);font-weight:700;letter-spacing:.02em}
+.rt{font-size:clamp(40px,6vw,80px);line-height:1.05;font-weight:800;margin:0;animation:zoom .6s both}
+@keyframes zoom{from{opacity:0;transform:scale(.8)}}
+.rd{font-size:clamp(17px,1.7vw,22px);color:var(--mut);max-width:34em;margin:0}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.chips span{background:var(--nv);border:1.5px solid #284A78;border-radius:99px;padding:4px 14px;font-size:15px}
+.board{width:min(900px,100%);display:grid;gap:12px;margin:10px 0}
+.br{display:grid;grid-template-columns:2.2em minmax(0,9em) minmax(0,1fr) 4em;align-items:center;gap:12px;font-size:clamp(17px,1.8vw,24px);font-weight:700;animation:rise .5s both}
+.br .pos{width:2em;height:2em;border-radius:50%;background:var(--nv);display:grid;place-items:center;font-size:.8em}
+.br .nm{text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br .bar{height:clamp(26px,3.4vh,38px);background:#1B3D6E;border-radius:10px;overflow:hidden}
+.br .bar i{display:block;height:100%;border-radius:10px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.br b{font-variant-numeric:tabular-nums;text-align:end}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,2vw,24px);margin-top:10px;width:min(760px,100%)}
+.pd{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;animation:rise .7s both}
+.pd .blk{width:100%;border-radius:16px 16px 6px 6px;display:grid;place-items:center;font-size:clamp(28px,3.4vw,46px);font-weight:800;color:#fff}
+.pd .nm{font-weight:800;font-size:clamp(17px,1.9vw,26px)}
+.pd .sc{color:var(--tl2);font-weight:700}
+.crown{width:clamp(70px,8vw,110px);animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-4deg)}}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:5}
+</style>
+
+<style>
+/* editor */
+.ov{position:fixed;inset:0;z-index:10;background:rgba(6,16,34,.86);display:flex;justify-content:center;overflow:auto;padding:clamp(10px,3vw,40px)}
+.ed{background:var(--lt);color:#1C2633;border-radius:22px;width:min(1000px,100%);padding:clamp(16px,2.4vw,30px);height:max-content}
+.ed h2{margin:0 0 6px;font-size:28px;color:#15325E}
+.ed .note{color:#5A6878;margin:0 0 14px;font-size:15px}
+.ed button{background:#15325E}.ed button.gh{background:transparent;color:#15325E;border-color:#9FB8CF}
+.ed button.del{background:transparent;color:#B03A48;border:1.5px solid #e3b5ba;min-height:36px;padding:4px 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;overflow-x:auto}
+.tabs button{background:#E4ECF3;color:#15325E;min-height:40px}
+.tabs button[aria-selected=true]{background:#15325E;color:#fff}
+.qe{background:#fff;border:1.5px solid #D6E0EA;border-radius:16px;padding:14px;margin:10px 0;display:grid;gap:8px}
+.qe textarea,.qe input,.qe select,.ed textarea{width:100%;background:#F2F6FA;border:1.5px solid #D6E0EA;border-radius:10px;padding:8px 10px;font-size:16px;color:#1C2633}
+.qe textarea{min-height:60px;resize:vertical}
+.qe .og{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.qe .og{grid-template-columns:minmax(0,1fr)}}
+.qe .og label{display:flex;gap:6px;align-items:center}
+.qe .og input[type=radio]{width:20px;height:20px;flex:none;accent-color:#2F8A62}
+.qe .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#2B8FB0}
+.edbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:sticky;bottom:-1px;background:var(--lt);padding:10px 0}
+.msg{color:#2F8A62;font-weight:700;align-self:center}
+</style>
+
+<canvas id="cf"></canvas>
+
+<script>
+{
+/* ---------- default question bank ---------- */
+const VERD = ['مسموح', 'ممنوع', 'بشرط'];
+const DEF = [
+  { title: 'المدرّب في عصر الذكاء الاصطناعي', desc: 'كيف تغيّر دور المدرّب؟ وكيف نتعامل مع مخرجات الأداة؟', type: 'mcq', time: 20, pts: 100, qs: [
+    { q: 'بعد استخدام الذكاء الاصطناعي، على ماذا أصبح المدرّب يركّز وقته؟', o: ['كتابة المحتوى كله بنفسه', 'التفاعل وتصميم تجربة التعلّم', 'تصميم الشرائح من الصفر', 'تقليل الأنشطة في الورشة'], a: 1, e: 'الأداة تولّد الأفكار والمسودات، والمدرّب يتفرّغ للتفاعل وتصميم تجربة تعلّم كاملة.' },
+    { q: 'كيف نتعامل مع مخرجات الذكاء الاصطناعي؟', o: ['نسخة نهائية جاهزة للعرض', 'مسودة تحتاج مراجعة وتطوير', 'مرجع علمي موثوق', 'محتوى لا يحتاج إفصاحًا'], a: 1, e: 'المخرَج مسودة، وليس نسخة نهائية: راجعه وأضف خبرتك ولمستك.' },
+    { q: 'الأداة ذكرت مرجعًا علميًا بثقة… لكنه غير موجود. أي خطأ شائع يرتبط بذلك؟', o: ['أوامر غير واضحة', 'تجاهل التحقق من المعلومة', 'عدم الإفصاح', 'نسخ المخرج كما هو'], a: 1, e: 'الأداة قد تختلق مرجعًا بثقة، لذلك تحقّق من أي معلومة قبل اعتمادها.' },
+    { q: 'أكمل المعادلة: أمر عام = ؟', o: ['ورشة أسرع', 'محتوى دقيق ومتخصص', 'محتوى عام لا يناسب جمهورك', 'نتيجة أفضل دائمًا'], a: 2, e: 'كلما كان الأمر أوضح (الدور، الجمهور، المدة، المخرج) جاء المحتوى مناسبًا لجمهورك.' },
+  ]},
+  { title: 'الأدوات والمنهجية', desc: 'من توليد الفكرة إلى التفاعل والتقييم.', type: 'mcq', time: 20, pts: 100, qs: [
+    { q: 'ما الخطوة الأولى في منهجية إعداد التدريب بالذكاء الاصطناعي؟', o: ['تصميم العرض', 'التفاعل والتقييم', 'بناء المحتوى', 'توليد الفكرة'], a: 3, e: 'المنهجية: توليد الفكرة، ثم بناء المحتوى، ثم تصميم العرض، ثم التفاعل والتقييم.' },
+    { q: 'أي أداة تحوّل النص إلى عرض تقديمي جاهز؟', o: ['Gamma', 'Kahoot', 'Google Forms', 'Gemini'], a: 0, e: 'Gamma (ومعها Canva) لتصميم العرض وتحويل النص إلى شرائح.' },
+    { q: 'تريد مسابقة سريعة يتفاعل فيها المتدربون من جوالاتهم. أي أداة تختار؟', o: ['Manus', 'Kahoot', 'Gamma', 'ChatGPT'], a: 1, e: 'Kahoot للمسابقات التفاعلية، وGoogle Forms للاستبانات وتقييم الورشة.' },
+    { q: 'لماذا يبدأ الجانب القانوني بمجرد استخدام هذه الأدوات؟', o: ['لأنها أدوات مدفوعة', 'لأنها لا تدعم العربية', 'لأنها عامة، وما تكتبه فيها يخرج من جهازك إلى خوادمها', 'لأنها تحتاج إنترنت سريع'], a: 2, e: 'أي شيء تكتبه أو ترفعه في أداة عامة… اعتبره خرج عن سيطرتك.' },
+  ]},
+  { title: 'مسموح أم ممنوع؟', desc: 'مواقف من الواقع… والفريق يحكم: مسموح، ممنوع، أو بشرط.', type: 'verdict', time: 15, pts: 100, qs: [
+    { q: 'كتابة «مريضة في الأربعين، غرفة 7، قسم الباطنية» في أداة ذكاء اصطناعي عامة لتصميم حالة تدريبية', a: 1, e: 'رقم الغرفة والقسم مع العمر يكشفون الهوية. الحالة لازم تكون افتراضية.' },
+    { q: 'طلب أسئلة اختبار عن مكافحة العدوى من ChatGPT', a: 0, e: 'لا توجد بيانات مرضى في الطلب، مع مراجعة دقة الأسئلة قبل استخدامها.' },
+    { q: 'استخدام صورة أشعة من ملف مريض في عرض تدريبي', a: 2, e: 'بشرط: موافقة خطية من المريض، وإخفاء كل ما يكشف الهوية، وعبر أجهزة المؤسسة المعتمدة.' },
+    { q: 'تصوير زميل مصاب بعد حادث ونشر الصورة في مجموعة واتساب «للتوعية»', a: 1, e: 'تصوير المصابين ونشر صورهم دون موافقة مخالفة لقانون مكافحة جرائم تقنية المعلومات.' },
+    { q: 'تنزيل رسم توضيحي من جوجل ووضعه في حقيبة تدريبية للبيع', a: 1, e: '«متاحة على جوجل» لا تعني «مسموحة». الصورة محمية بحقوق النشر.' },
+    { q: 'حالة تدريبية مستوحاة من الواقع بعد حذف كل ما يكشف الهوية', a: 0, e: 'هذا هو الحل الآمن: حالة افتراضية أو مجهولة الهوية بالكامل.' },
+  ]},
+  { title: 'الهوية والقانون', desc: 'ما الذي يكشف المريض؟ وماذا يقول القانون العُماني؟', type: 'mcq', time: 20, pts: 100, qs: [
+    { q: 'حذفت اسم المريض من الحالة التدريبية… هل أصبحت آمنة؟', o: ['نعم، الاسم هو الأهم', 'لا، يجب حذف كل ما يكشف الهوية مثل رقم الملف والغرفة', 'نعم، إذا كان الهدف تعليميًا', 'نعم، إذا كانت الأداة مدفوعة'], a: 1, e: 'البيانات الشخصية هي كل ما يجعل الشخص معروفًا أو قابلًا للتعرّف عليه، بشكل مباشر أو غير مباشر.' },
+    { q: 'حسب قانون حماية البيانات الشخصية، البيانات الصحية هي:', o: ['بيانات عادية', 'بيانات حساسة تحتاج تصريحًا وموافقة صريحة', 'مسموحة دائمًا لأغراض التعليم', 'لا يشملها القانون'], a: 1, e: 'م.س 6/2022 وتعديلاته: البيانات الصحية حساسة، ومعالجتها تحتاج تصريحًا وموافقة صريحة.' },
+    { q: 'أي قانون يجرّم التقاط صور الغير أو نشرها دون موافقة؟', o: ['قانون حقوق المؤلف', 'قانون مكافحة جرائم تقنية المعلومات', 'قانون العمل', 'قانون المعاملات الإلكترونية'], a: 1, e: 'قانون مكافحة جرائم تقنية المعلومات (م.س 61/2026) · المادة 36.' },
+    { q: 'أي معلومة من هذه تكشف هوية المريض؟', o: ['الفئة العمرية (الستينات)', 'نوع المرض (السكري)', 'رقم الملف الطبي', 'نوع الحالة (قرحة قدم)'], a: 2, e: 'رقم الملف الطبي يحدد المريض مباشرة. احذفه دائمًا، مع الاسم والرقم المدني والهاتف والغرفة.' },
+    { q: 'أي أمر من هذه آمن؟', o: ['«حوّل تقرير المريض أحمد سالم لحالة تدريبية»', '«اكتب حالة عن مريض رقم ملفه 45821»', '«اكتب حالة تدريبية افتراضية لمريض في الستينات مصاب بالسكري»', '«لخّص حالة مريض غرفة 12 في قسم الباطنية»'], a: 2, e: 'نفس الفائدة التدريبية… دون كشف أي شيء عن هوية المريض.' },
+  ]},
+  { title: 'التحدي الختامي', desc: 'النقاط مضاعفة… والوقت أطول. كل إجابة صحيحة تساوي 200 نقطة!', type: 'mcq', time: 30, pts: 200, qs: [
+    { q: 'أي شيء تكتبه أو ترفعه في أداة ذكاء اصطناعي عامة…', o: ['يُحذف بعد انتهاء الجلسة', 'لا يطّلع عليه أحد', 'فاعتبره خرج عن سيطرتك', 'يبقى محفوظًا في جهازك فقط'], a: 2, e: 'لا تعرف أين يُخزَّن، ولا من يطّلع عليه، ولا إن كان يُستخدم في تطوير الأداة.' },
+    { q: 'أي من هذه ليست من القواعد الخمس للمدرّب الذكي؟', o: ['لا بيانات مرضى حقيقية في أي أداة عامة', 'انسخ مخرج الأداة كما هو لتوفير الوقت', 'تحقّق من أي معلومة قبل اعتمادها', 'أفصح عن استخدامك للذكاء الاصطناعي'], a: 1, e: 'نسخ المخرج كما هو من الأخطاء الشائعة: طوّره وأضف خبرتك.' },
+    { q: 'من أين تحصل على صورة آمنة لعرضك التدريبي؟', o: ['من نتائج بحث جوجل مباشرة', 'من جوال زميلك في القسم', 'صورة مرخّصة للاستخدام، أو مولّدة ومكتوب عليها «صورة توضيحية»', 'من حسابات التواصل الاجتماعي'], a: 2, e: 'القاعدة: موافقة خطية، أو ترخيص، أو توليد.' },
+  ]},
+];
+const COLORS = ['#2B8FB0', '#E2B261', '#C0434F', '#2F8A62', '#8E6FD8', '#E07B39'];
+const DEFNAMES = ['فريق الشبكة', 'فريق الخوارزمية', 'فريق البيانات', 'فريق الأوامر', 'فريق المعالج', 'فريق الذاكرة'];
+const KEY = 'rufaida-smart-trainer-bank-v1';
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let bank;
+try { bank = JSON.parse(localStorage.getItem(KEY)) || clone(DEF); } catch (e) { bank = clone(DEF); }
+
+/* ---------- state ---------- */
+let S = { ph: 'setup', n: 4, names: DEFNAMES.slice(), on: bank.map(() => true), teams: [], ri: 0, qi: 0, turn: 0, pick: null, tl: 0, dbl: false, gone: [], stolen: false, gained: 0 };
+const app = document.getElementById('app');
+let tick = null, edTab = 0, ac = null;
+
+/* ---------- sound ---------- */
+const snd = (k) => {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const seq = { tick: [[880, .05, .04]], ok: [[523, .1], [659, .1], [784, .22]], no: [[220, .25, .2, 'sawtooth'], [180, .3, .2, 'sawtooth']], go: [[392, .1], [523, .18]], win: [[523, .14], [659, .14], [784, .14], [1047, .5]], life: [[660, .08], [990, .12]], end: [[300, .4, .15, 'square']] }[k] || [];
+    let t = ac.currentTime;
+    for (const [f, d, v = .18, w = 'triangle'] of seq) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = w; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); t += d * .9;
+    }
+  } catch (e) {}
+};
+
+/* ---------- helpers ---------- */
+const rounds = () => bank.map((r, i) => ({ ...r, i })).filter(r => S.on[r.i] && r.qs.length);
+const R = () => rounds()[S.ri];
+const Q = () => R().qs[S.qi];
+const emb = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A8D6E6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M12 5v13"/><circle cx="8" cy="10" r="1"/><circle cx="16" cy="10" r="1"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>`;
+const top = (sb) => `<div class="top"><div class="brand"><span class="emb">${emb}</span><div><b>تحدي المدرّب الذكي</b><small>ورشة استخدام الذكاء الاصطناعي في التدريب · م. روفيدة الرواحية</small></div></div>${sb ? board() : ''}</div>`;
+const board = () => `<div class="sb">${S.teams.map((t, i) => `<div class="tm ${S.ph === 'q' && i === S.turn ? 'on' : ''}" id="tm${i}"><i style="background:${t.c}"></i><span>${esc(t.name)}</span><b>${t.s}</b></div>`).join('')}</div>`;
+const foot = () => `<div class="foot"><span>تصميم وتنسيق: زُوّاد · @zuwad.om</span><span><span class="kbd">1</span>–<span class="kbd">4</span> للإجابة · <span class="kbd">مسافة</span> للتالي</span></div>`;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(bank)); } catch (e) {} };
+const stop = () => { clearInterval(tick); tick = null; };
+const totalQ = () => rounds().reduce((a, r) => a + r.qs.length, 0);
+
+/* ---------- screens ---------- */
+function setup() {
+  const n = S.n;
+  app.innerHTML = top(false) + `
+  <div class="hero">
+    <div>
+      <span class="pill">مسابقة الفرق · ${totalQ()} سؤالًا</span>
+      <h1>من يكون المدرّب الأذكى في القاعة؟</h1>
+      <p>جولات سريعة عن توظيف الذكاء الاصطناعي في التدريب، وخصوصية المريض، والصور وحقوق النشر. لكل فريق دوره، ومؤقت، ووسائل مساعدة… والتاج للأعلى نقاطًا.</p>
+      <div class="how">
+        <div><b>×2 مضاعفة</b>مرة واحدة لكل فريق: تضاعف نقاط السؤال</div>
+        <div><b>حذف إجابتين</b>مرة واحدة: يبقى خياران فقط</div>
+        <div><b>+15 ثانية</b>مرة واحدة: وقت إضافي للتفكير</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>جهّز الفرق</h3>
+      <div class="row"><span>عدد الفرق</span><div class="step"><button id="dec" aria-label="فريق أقل">−</button><output id="cnt">${n}</output><button id="inc" aria-label="فريق أكثر">+</button></div></div>
+      <div class="tn">${Array.from({ length: n }, (_, i) => `<label><i style="background:${COLORS[i]}"></i><input id="tn${i}" value="${esc(S.names[i])}" aria-label="اسم الفريق ${i + 1}" maxlength="22"></label>`).join('')}</div>
+      <h3>الجولات</h3>
+      <div class="rl">${bank.map((r, i) => `<label><input type="checkbox" id="ro${i}" ${S.on[i] ? 'checked' : ''}><span>${esc(r.title)}</span><small>${r.qs.length} أسئلة · ${r.time} ث</small></label>`).join('')}</div>
+      <div class="row"><button class="pri" id="start" style="flex:1">ابدأ التحدي</button><button class="gh" id="edit">تعديل الأسئلة</button></div>
+    </div>
+  </div>` + foot();
+  const sync = () => { for (let i = 0; i < S.n; i++) { const el = document.getElementById('tn' + i); if (el) S.names[i] = el.value; } };
+  app.querySelector('#dec').onclick = () => { sync(); S.n = Math.max(2, S.n - 1); setup(); };
+  app.querySelector('#inc').onclick = () => { sync(); S.n = Math.min(6, S.n + 1); setup(); };
+  bank.forEach((_, i) => app.querySelector('#ro' + i).onchange = e => { S.on[i] = e.target.checked; app.querySelector('.pill').textContent = `مسابقة الفرق · ${totalQ()} سؤالًا`; });
+  app.querySelectorAll('.tn input').forEach(el => el.oninput = sync);
+  app.querySelector('#edit').onclick = () => { sync(); editor(); };
+  app.querySelector('#start').onclick = () => {
+    sync(); if (!rounds().length) return;
+    S.teams = Array.from({ length: S.n }, (_, i) => ({ name: S.names[i].trim() || DEFNAMES[i], c: COLORS[i], s: 0, u: { dbl: 0, half: 0, time: 0 } }));
+    S.ri = 0; S.qi = 0; S.turn = 0; snd('go'); go('intro');
+  };
+}
+
+function intro() {
+  const r = R(), k = S.ri + 1, last = r.i === bank.length - 1 && r.pts > 100;
+  app.innerHTML = top(true) + `
+  <div class="mid">
+    <div class="rn">${last ? 'الجولة الأخيرة' : 'الجولة ' + k + ' من ' + rounds().length}</div>
+    <h2 class="rt">${esc(r.title)}</h2>
+    <p class="rd">${esc(r.desc)}</p>
+    <div class="chips"><span>${r.qs.length} أسئلة</span><span>${r.time} ثانية لكل سؤال</span><span>${r.pts} نقطة للإجابة الصحيحة</span>${r.type === 'verdict' ? '<span>مسموح · ممنوع · بشرط</span>' : ''}</div>
+    <button class="pri" id="nx" style="margin-top:14px;min-width:220px">يلّا نبدأ</button>
+  </div>` + foot();
+  app.querySelector('#nx').onclick = () => go('q');
+}
+
+function question() {
+  const r = R(), q = Q(), t = S.teams[S.turn], isV = r.type === 'verdict';
+  const opts = isV ? VERD : q.o;
+  const rev = S.ph === 'rev';
+  const C = 2 * Math.PI * 44;
+  app.innerHTML = top(true) + `
+  <div class="qhead">
+    <div><div class="qmeta">${esc(r.title)} <em>سؤال ${S.qi + 1} من ${r.qs.length}</em></div>
+    <div class="turn"><i style="background:${t.c}"></i>الدور على: ${esc(t.name)} ${S.dbl ? '<span class="pill" style="margin:0;background:var(--tl)">×2</span>' : ''}</div></div>
+    <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="44"/><circle class="fg" id="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - S.tl / r.time)}"/></svg><b id="tt">${S.tl}</b></div>
+  </div>
+  <div class="qtext">${esc(q.q)}</div>
+  <div class="opts ${isV ? 'v3' : ''}">${opts.map((o, i) => {
+    let c = '';
+    if (rev) c = i === q.a ? 'ok' : i === S.pick ? 'no' : 'dim';
+    else if (S.gone.includes(i)) c = 'gone';
+    return `<button class="op ${c}" data-i="${i}" data-v="${esc(o)}" style="animation-delay:${i * 70}ms" ${rev ? 'tabindex="-1"' : ''}><span class="k">${'أبجد'[i] || i + 1}</span><span>${esc(o)}</span></button>`;
+  }).join('')}</div>
+  ${rev ? revealBox(q, t) : `<div class="life"><span>وسائل ${esc(t.name)}:</span>
+    <button id="l-dbl" class="${S.dbl ? 'act' : ''}" ${t.u.dbl ? 'disabled' : ''}>×2 مضاعفة</button>
+    <button id="l-half" ${t.u.half || isV ? 'disabled' : ''}>حذف إجابتين</button>
+    <button id="l-time" ${t.u.time ? 'disabled' : ''}>+15 ثانية</button>
+    <div class="ctl"><button class="gh" id="pause">${tick ? 'إيقاف المؤقت' : 'تشغيل المؤقت'}</button><button class="gh" id="skip">انتهى الوقت</button></div></div>`}
+  ` + foot();
+  if (!rev) {
+    app.querySelectorAll('.op').forEach(b => b.onclick = () => answer(+b.dataset.i));
+    app.querySelector('#l-dbl').onclick = () => { if (t.u.dbl) return; t.u.dbl = 1; S.dbl = true; snd('life'); render(); };
+    app.querySelector('#l-half').onclick = () => {
+      if (t.u.half) return; t.u.half = 1; snd('life');
+      const wrong = q.o.map((_, i) => i).filter(i => i !== q.a).sort(() => Math.random() - .5);
+      S.gone = wrong.slice(0, 2); render();
+    };
+    app.querySelector('#l-time').onclick = () => { if (t.u.time) return; t.u.time = 1; S.tl += 15; snd('life'); render(); };
+    app.querySelector('#pause').onclick = () => { tick ? stop() : run(); render(); };
+    app.querySelector('#skip').onclick = () => answer(null);
+  } else {
+    app.querySelectorAll('.steal button').forEach(b => b.onclick = () => {
+      if (S.stolen) return; S.stolen = true; const tm = S.teams[+b.dataset.t]; tm.s += Math.round(R().pts / 2); snd('ok'); render(); bump(+b.dataset.t);
+    });
+    app.querySelector('#nx').onclick = next;
+  }
+}
+const revealBox = (q, t) => {
+  const ok = S.pick === q.a, others = S.teams.map((x, i) => ({ x, i })).filter(o => o.i !== S.turn);
+  const head = S.pick === null ? 'انتهى الوقت!' : ok ? `إجابة صحيحة! +${S.gained} لـ ${esc(t.name)}` : 'إجابة خاطئة';
+  return `<div class="exp"><div style="flex:1 1 320px"><div class="res ${ok ? 'ok' : 'no'}">${head}</div><p>${esc(q.e)}</p>
+  ${!ok ? `<div class="steal"><span>${S.stolen ? 'تمت السرقة ✓' : 'فريق ثاني عرف الإجابة؟ سرقة بنصف النقاط:'}</span>${S.stolen ? '' : others.map(o => `<button data-t="${o.i}"><i style="background:${o.x.c}"></i>${esc(o.x.name)} +${Math.round(R().pts / 2)}</button>`).join('')}</div>` : ''}</div>
+  <button class="pri" id="nx" style="align-self:center;min-width:180px">${S.qi + 1 < R().qs.length ? 'السؤال التالي' : 'نتائج الجولة'}</button></div>`;
+};
+
+function answer(i) {
+  if (S.ph !== 'q') return;
+  stop(); S.pick = i; const q = Q(), r = R(), t = S.teams[S.turn];
+  if (i === q.a) { S.gained = r.pts * (S.dbl ? 2 : 1); t.s += S.gained; snd('ok'); }
+  else { S.gained = 0; snd(i === null ? 'end' : 'no'); }
+  S.ph = 'rev'; render(); if (i === q.a) bump(S.turn);
+}
+const bump = i => { const el = document.getElementById('tm' + i); if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } };
+
+function next() {
+  S.turn = (S.turn + 1) % S.teams.length;
+  if (S.qi + 1 < R().qs.length) { S.qi++; go('q'); }
+  else go('board');
+}
+
+function boardScr() {
+  const last = S.ri + 1 >= rounds().length, mx = Math.max(1, ...S.teams.map(t => t.s));
+  const sorted = S.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.s - a.s);
+  app.innerHTML = top(false) + `
+  <div class="mid">
+    <div class="rn">نهاية جولة «${esc(R().title)}»</div>
+    <h2 class="rt" style="font-size:clamp(34px,4.6vw,60px)">لوحة النقاط</h2>
+    <div class="board">${sorted.map((t, k) => `<div class="br" style="animation-delay:${k * 90}ms"><span class="pos">${k + 1}</span><span class="nm">${esc(t.name)}</span><span class="bar"><i data-w="${(t.s / mx) * 100}" style="background:${t.c}"></i></span><b>${t.s}</b></div>`).join('')}</div>
+    <button class="pri" id="nx" style="min-width:240px">${last ? 'أعلن الفائز 👑' : 'الجولة التالية'}</button>
+  </div>` + foot();
+  requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll('.bar i').forEach(b => b.style.width = b.dataset.w + '%')));
+  app.querySelector('#nx').onclick = () => { if (last) { go('crown'); } else { S.ri++; S.qi = 0; go('intro'); } };
+}
+
+function crown() {
+  const sorted = S.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.s - a.s);
+  const top3 = sorted.slice(0, 3), order = top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3.length === 2 ? [top3[1], top3[0]] : top3;
+  const tie = sorted.length > 1 && sorted[0].s === sorted[1].s;
+  const h = { 0: '220px', 1: '150px', 2: '110px' };
+  app.innerHTML = top(false) + `
+  <div class="mid">
+    <div class="rn">${tie ? 'تعادل على القمة!' : 'المدرّب الأذكى في القاعة'}</div>
+    <h2 class="rt">${tie ? sorted.filter(t => t.s === sorted[0].s).map(t => esc(t.name)).join(' و') : esc(sorted[0].name)}</h2>
+    <div class="podium">${order.map(t => { const k = sorted.indexOf(t); return `<div class="pd" style="animation-delay:${(2 - k) * 220}ms">${k === 0 ? `<svg class="crown" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 14l14 12 14-22 14 22 14-12-6 30H10z" fill="#E2B261" stroke="#fff3d6" stroke-width="2" stroke-linejoin="round"/><circle cx="4" cy="14" r="4" fill="#E2B261"/><circle cx="32" cy="4" r="4" fill="#E2B261"/><circle cx="60" cy="14" r="4" fill="#E2B261"/></svg>` : ''}<span class="nm">${esc(t.name)}</span><span class="sc">${t.s} نقطة</span><div class="blk" style="height:clamp(${parseInt(h[k]) * .6}px,${parseInt(h[k]) / 7}vh,${h[k]});background:${t.c}">${k + 1}</div></div>`; }).join('')}</div>
+    <p class="rd" style="margin-top:12px">المستقبل ليس للمدرّب الأقوى… بل للمدرّب الأذكى.</p>
+    <div class="row" style="justify-content:center"><button class="pri" id="again">تحدٍّ جديد</button><button class="gh" id="home">الإعدادات</button></div>
+  </div>` + foot();
+  snd('win'); confetti();
+  app.querySelector('#again').onclick = () => { S.teams.forEach(t => { t.s = 0; t.u = { dbl: 0, half: 0, time: 0 }; }); S.ri = 0; S.qi = 0; S.turn = 0; go('intro'); };
+  app.querySelector('#home').onclick = () => go('setup');
+}
+
+/* ---------- editor ---------- */
+function editor() {
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'تعديل الأسئلة');
+  document.body.appendChild(ov);
+  const draw = (msg = '') => {
+    const r = bank[edTab];
+    ov.innerHTML = `<div class="ed"><h2>بنك الأسئلة</h2><p class="note">عدّلي الأسئلة والخيارات والإجابة الصحيحة والشرح. تُحفظ التعديلات في هذا المتصفح، وتقدرين تنسخين البنك وتلصقينه في جهاز ثاني.</p>
+    <div class="tabs" role="tablist">${bank.map((x, i) => `<button role="tab" aria-selected="${i === edTab}" data-t="${i}">${esc(x.title)}</button>`).join('')}</div>
+    <div class="row"><label style="flex:1 1 220px">اسم الجولة <input id="e-title" value="${esc(r.title)}" style="width:100%;background:#fff;border:1.5px solid #D6E0EA;border-radius:10px;padding:8px"></label>
+    <label>الوقت (ث) <input id="e-time" type="number" min="5" max="120" value="${r.time}" style="width:90px;background:#fff;border:1.5px solid #D6E0EA;border-radius:10px;padding:8px"></label>
+    <label>النقاط <input id="e-pts" type="number" min="10" step="10" value="${r.pts}" style="width:100px;background:#fff;border:1.5px solid #D6E0EA;border-radius:10px;padding:8px"></label></div>
+    ${r.qs.map((q, k) => `<div class="qe" data-k="${k}"><div class="hd"><span>سؤال ${k + 1}</span><button class="del" data-del="${k}">حذف</button></div>
+      <textarea data-f="q" aria-label="نص السؤال">${esc(q.q)}</textarea>
+      <div class="og">${(r.type === 'verdict' ? VERD : q.o).map((o, j) => `<label><input type="radio" name="a${k}" value="${j}" ${q.a === j ? 'checked' : ''} aria-label="الإجابة الصحيحة">${r.type === 'verdict' ? `<span>${o}</span>` : `<input data-o="${j}" value="${esc(o)}" aria-label="الخيار ${j + 1}">`}</label>`).join('')}</div>
+      <input data-f="e" value="${esc(q.e)}" placeholder="شرح الإجابة" aria-label="شرح الإجابة"></div>`).join('')}
+    <button class="gh" id="e-add">+ إضافة سؤال</button>
+    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;color:#15325E">نسخ أو استيراد البنك</summary>
+      <p class="note">انسخي البنك كاملًا، أو الصقي بنكًا منسوخًا من جهاز ثاني ثم اضغطي «استيراد».</p>
+      <textarea id="e-json" rows="5" dir="ltr" style="font-size:13px"></textarea>
+      <div class="row" style="margin-top:8px"><button id="e-copy">نسخ البنك</button><button class="gh" id="e-imp">استيراد</button></div></details>
+    <div class="edbar"><button id="e-save">حفظ وإغلاق</button><button class="gh" id="e-reset">استعادة الأسئلة الأصلية</button><span class="msg">${msg}</span></div></div>`;
+    const collect = () => {
+      r.title = ov.querySelector('#e-title').value.trim() || r.title;
+      r.time = Math.max(5, Math.min(120, +ov.querySelector('#e-time').value || r.time));
+      r.pts = Math.max(10, +ov.querySelector('#e-pts').value || r.pts);
+      ov.querySelectorAll('.qe').forEach(el => {
+        const q = r.qs[+el.dataset.k];
+        q.q = el.querySelector('[data-f=q]').value; q.e = el.querySelector('[data-f=e]').value;
+        const ch = el.querySelector('input[type=radio]:checked'); if (ch) q.a = +ch.value;
+        if (r.type !== 'verdict') q.o = [...el.querySelectorAll('[data-o]')].map(x => x.value);
+      });
+    };
+    ov.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { collect(); edTab = +b.dataset.t; draw(); });
+    ov.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { collect(); r.qs.splice(+b.dataset.del, 1); draw(); });
+    ov.querySelector('#e-add').onclick = () => { collect(); r.qs.push(r.type === 'verdict' ? { q: 'موقف جديد', a: 0, e: '' } : { q: 'سؤال جديد', o: ['خيار 1', 'خيار 2', 'خيار 3', 'خيار 4'], a: 0, e: '' }); draw(); ov.querySelector('.qe:last-of-type textarea')?.focus(); };
+    ov.querySelector('#e-save').onclick = () => { collect(); save(); ov.remove(); if (S.on.length !== bank.length) S.on = bank.map(() => true); render(); };
+    ov.querySelector('#e-reset').onclick = () => { bank = clone(DEF); S.on = bank.map(() => true); save(); draw('رجعت الأسئلة الأصلية'); };
+    ov.querySelector('#e-copy').onclick = async () => { collect(); const s = JSON.stringify(bank); ov.querySelector('#e-json').value = s; try { await navigator.clipboard.writeText(s); draw('تم النسخ ✓'); } catch (e) { ov.querySelector('#e-json').select(); } };
+    ov.querySelector('#e-imp').onclick = () => { try { const b = JSON.parse(ov.querySelector('#e-json').value); if (!Array.isArray(b) || !b.every(x => x.title && Array.isArray(x.qs))) throw 0; bank = b; S.on = bank.map(() => true); edTab = 0; save(); draw('تم الاستيراد ✓'); } catch (e) { draw('النص غير صالح'); } };
+  };
+  draw();
+  ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.querySelector('#e-save').click(); });
+}
+
+/* ---------- timer + flow ---------- */
+function run() {
+  stop();
+  tick = setInterval(() => {
+    S.tl--; const r = R(), C = 2 * Math.PI * 44;
+    const fg = document.getElementById('fg'), tt = document.getElementById('tt'), ring = document.getElementById('ring');
+    if (fg) fg.style.strokeDashoffset = C * (1 - Math.max(0, S.tl) / r.time);
+    if (tt) tt.textContent = Math.max(0, S.tl);
+    if (ring) ring.classList.toggle('low', S.tl <= 5);
+    if (S.tl <= 5 && S.tl > 0) snd('tick');
+    if (S.tl <= 0) answer(null);
+  }, 1000);
+}
+function go(ph) {
+  stop(); S.ph = ph;
+  if (ph === 'q') { S.pick = null; S.dbl = false; S.gone = []; S.stolen = false; S.gained = 0; S.tl = R().time; run(); render(); return; }
+  render(); window.scrollTo(0, 0);
+}
+function render() {
+  ({ setup, intro, q: question, rev: question, board: boardScr, crown })[S.ph]?.();
+}
+document.addEventListener('keydown', e => {
+  if (document.querySelector('.ov') || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (S.ph === 'q' && /^[1-4]$/.test(e.key)) { const b = app.querySelector(`.op[data-i="${+e.key - 1}"]:not(.gone)`); if (b) answer(+e.key - 1); }
+  if (e.key === ' ' || e.key === 'Enter') { const nx = app.querySelector('#nx'); if (nx && S.ph !== 'setup') { e.preventDefault(); nx.click(); } }
+});
+
+/* ---------- confetti ---------- */
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.getElementById('cf'), x = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#E2B261', '#2B8FB0', '#A8D6E6', '#FFFFFF', '#C0434F'];
+  const P = Array.from({ length: 180 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, w: 6 + Math.random() * 8, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  const step = t => {
+    x.clearRect(0, 0, cv.width, cv.height);
+    for (const p of P) { p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); x.restore(); }
+    if (t - t0 < 5000) requestAnimationFrame(step); else x.clearRect(0, 0, cv.width, cv.height);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- neural-network line art ---------- */
+function deco() {
+  const sv = document.getElementById('deco'), W = innerWidth, H = innerHeight;
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const cluster = (cx, cy, rad, n) => Array.from({ length: n }, () => { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * rad; return [cx + Math.cos(a) * d, cy + Math.sin(a) * d]; });
+  const pts = [...cluster(W * .92, H * .1, Math.min(W, H) * .32, 22), ...cluster(W * .06, H * .92, Math.min(W, H) * .3, 20)];
+  let ln = '', dt = '';
+  pts.forEach((p, i) => pts.forEach((q, j) => { if (j > i && Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.min(W, H) * .14) ln += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }));
+  pts.forEach(p => dt += `<circle cx="${p[0]}" cy="${p[1]}" r="${2 + rnd() * 2.5}"/>`);
+  sv.innerHTML = `<g stroke="#A8D6E6" stroke-opacity=".28" stroke-width="1">${ln}</g><g fill="#A8D6E6" fill-opacity=".6">${dt}</g>`;
+}
+const ro = new ResizeObserver(deco); ro.observe(document.body);
+
+/* ---------- boot (keeps the game through a page update) ---------- */
+const start = d => { if (d && d.ph) { S = Object.assign(S, d); if (S.ph === 'q') { run(); render(); return; } } render(); };
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
